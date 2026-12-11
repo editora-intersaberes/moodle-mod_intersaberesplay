@@ -44,6 +44,36 @@ Após a instalação, o plugin disponibiliza conteúdo de exemplo (curso e disci
 - Avaliar a experiência do usuário
 - Demonstrar o potencial da plataforma Intersaberes Play
 
+## Privacidade e dados enviados
+
+Ao abrir uma atividade, o plugin envia uma solicitação HTTPS para
+`play.intersaberes.com` para criar ou atualizar a conta do aluno na plataforma e
+gerar o link de acesso ao conteúdo. O envio inclui o ID do usuário, nome completo
+e e-mail do aluno; os IDs do curso e da atividade no Moodle; o ID institucional
+da disciplina; a URL do site Moodle; o token de integração e o formato da
+resposta. Nome e e-mail são usados para criar ou atualizar a conta no Intersaberes
+Play. Os IDs do curso e da atividade são usados no
+contexto do lançamento e no retorno/progresso ao Moodle.
+
+Nas chamadas de consulta de cursos e disciplinas, o plugin envia o token e,
+quando necessário, o identificador institucional do curso selecionado.
+
+Quando a integração de notas consulta o peso máximo da prova, também envia os
+identificadores institucionais do curso e da disciplina e o token.
+
+Quando ainda não há token configurado, ao criar uma atividade o plugin também
+registra automaticamente uma instituição de demonstração e envia o nome e a URL
+do site Moodle, além do nome e e-mail de suporte configurados no Moodle, para
+obter o token.
+
+O nome de usuário do aluno, os nomes do curso e da atividade, o nome do site,
+os contatos de suporte e a opção de nova aba não são necessários no lançamento
+JSON e não são enviados nessa chamada.
+
+Essa transferência de dados pessoais é declarada na API de Privacidade do Moodle.
+A política de retenção e o tratamento posterior dos dados enviados são
+responsabilidade do serviço externo.
+
 ## Comando para criar zip do plugin
 ´´´
     git archive --format=zip --output=plugin.zip --prefix=intersaberesplay/ HEAD
@@ -56,7 +86,7 @@ Após a instalação, o plugin disponibiliza conteúdo de exemplo (curso e disci
 
 ##  Versão
 
-1.0.4
+1.0.5
 
 
 ##  Licença

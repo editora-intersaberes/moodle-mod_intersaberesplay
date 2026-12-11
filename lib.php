@@ -38,25 +38,17 @@ use mod_intersaberesplay\local\play_service;
  * @return string Validated player URL.
  */
 function intersaberesplay_get_launch_url($cm, $course, $intersaberesplay): string {
-    global $CFG, $SITE, $USER;
+    global $CFG, $USER;
 
     $postdata = [
         'user_id' => $USER->id,
         'name' => fullname($USER),
         'email' => $USER->email,
-        'user_name' => $USER->username,
-        'support_name' => get_config('moodle', 'supportname'),
-        'support_email' => get_config('moodle', 'supportemail'),
         'course_id' => $course->id,
-        'course_name' => $course->fullname,
         'activity_id' => $cm->id,
-        'activity_name' => $cm->name,
-        'site' => $SITE->fullname,
         'site_url' => $CFG->wwwroot,
-        'id_curso_instituicao' => $intersaberesplay->curso,
         'id_disciplina_instituicao' => $intersaberesplay->disciplina,
         'token' => get_config('mod_intersaberesplay', 'token'),
-        'mostrar_em_nova_pagina' => $intersaberesplay->targetblank,
     ];
 
     return (new play_service())->access_via_plugin($postdata);
