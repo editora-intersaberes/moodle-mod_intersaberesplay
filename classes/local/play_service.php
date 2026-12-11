@@ -124,7 +124,7 @@ class play_service {
 
     /**
      * Send HTTP request to the API.
-     *
+     * 
      * @param string $endpoint The API endpoint.
      * @param array $data The data to send.
      * @param bool $checkstatus Whether to reject unsuccessful HTTP responses.
