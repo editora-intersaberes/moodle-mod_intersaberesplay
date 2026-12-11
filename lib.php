@@ -30,6 +30,39 @@ require_once($CFG->dirroot . '/mod/intersaberesplay/classes/local/play_service.p
 use mod_intersaberesplay\local\play_service;
 
 /**
+ * Request a player URL for the current user and activity.
+ *
+ * @param stdClass $cm Course module.
+ * @param stdClass $course Course.
+ * @param stdClass $intersaberesplay Activity instance.
+ * @return string Validated player URL.
+ */
+function intersaberesplay_get_launch_url($cm, $course, $intersaberesplay): string {
+    global $CFG, $SITE, $USER;
+
+    $postdata = [
+        'user_id' => $USER->id,
+        'name' => fullname($USER),
+        'email' => $USER->email,
+        'user_name' => $USER->username,
+        'support_name' => get_config('moodle', 'supportname'),
+        'support_email' => get_config('moodle', 'supportemail'),
+        'course_id' => $course->id,
+        'course_name' => $course->fullname,
+        'activity_id' => $cm->id,
+        'activity_name' => $cm->name,
+        'site' => $SITE->fullname,
+        'site_url' => $CFG->wwwroot,
+        'id_curso_instituicao' => $intersaberesplay->curso,
+        'id_disciplina_instituicao' => $intersaberesplay->disciplina,
+        'token' => get_config('mod_intersaberesplay', 'token'),
+        'mostrar_em_nova_pagina' => $intersaberesplay->targetblank,
+    ];
+
+    return (new play_service())->access_via_plugin($postdata);
+}
+
+/**
  * Add a new intersaberesplay activity instance.
  *
  * @param stdClass $data The data from the form.
