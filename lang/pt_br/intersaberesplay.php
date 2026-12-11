@@ -29,6 +29,8 @@ $string['description'] = 'Descrição';
 $string['disciplina'] = 'Disciplina';
 $string['externalid'] = 'ID externo';
 $string['intersaberesplayname'] = 'Nome da atividade';
+$string['invalidlaunchresponse'] = 'O serviço Intersaberes Play retornou uma URL de acesso inválida.';
+$string['launchrequestfailed'] = 'Não foi possível conectar ao serviço Intersaberes Play. Tente novamente mais tarde.';
 $string['modulename'] = 'Intersaberes Play';
 $string['modulename_help'] = 'O Intersaberes Play permite integrar conteúdos educacionais da Editora Intersaberes diretamente ao Moodle.
 
@@ -45,6 +47,7 @@ $string['modulename_link'] = 'mod/intersaberesplay/view';
 $string['modulenameplural'] = 'Meus Sistemas';
 $string['name'] = 'Nome';
 $string['opcao'] = 'Aulas';
+$string['openplayer'] = 'Abrir Intersaberes Play em uma nova aba';
 $string['pluginname'] = 'Intersaberes Play';
 $string['privacy:metadata'] = 'O plugin Intersaberes Play não armazena nenhum dado pessoal.';
 $string['targetblank'] = 'Abrir em nova aba';

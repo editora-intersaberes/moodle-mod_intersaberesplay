@@ -24,11 +24,8 @@
 
 require_once('../../config.php');
 require_once('lib.php');
-require_once('classes/local/play_service.php');
 require_once('classes/event/course_module_viewed.php');
 
-
-use mod_intersaberesplay\local\play_service;
 use mod_intersaberesplay\event\course_module_viewed;
 
 $id = required_param('id', PARAM_INT); // Course module ID.
@@ -48,9 +45,6 @@ require_capability('mod/intersaberesplay:view', $context);
 $PAGE->set_url('/mod/intersaberesplay/view.php', ['id' => $cm->id]);
 $PAGE->set_title($intersaberesplay->name);
 $PAGE->set_heading($course->fullname);
-echo $OUTPUT->header();
-echo $OUTPUT->heading($intersaberesplay->name);
-
 // Log view event.
 $event = course_module_viewed::create([
     'objectid' => $intersaberesplay->id,
@@ -61,32 +55,18 @@ $event->add_record_snapshot('course', $course);
 $event->add_record_snapshot('intersaberesplay', $intersaberesplay);
 $event->trigger();
 
-global $USER;
-global $SITE;
+$newwindow = !empty($intersaberesplay->targetblank);
+$launchurl = $newwindow ? null : intersaberesplay_get_launch_url($cm, $course, $intersaberesplay);
 
-// Data to send to the API.
-$postdata = [
-    'user_id' => $USER->id,
-    'name' => fullname($USER),
-    'email' => $USER->email,
-    'user_name' => $USER->username,
-    'support_name' => get_config('moodle', 'supportname'),
-    'support_email' => get_config('moodle', 'supportemail'),
-    'course_id' => $course->id,
-    'course_name' => $course->fullname,
-    'activity_id' => $cm->id,
-    'activity_name' => $cm->name,
-    'site' => $SITE->fullname,
-    'site_url' => $CFG->wwwroot,
-    'id_curso_instituicao' => $intersaberesplay->curso,
-    'id_disciplina_instituicao' => $intersaberesplay->disciplina,
-    'token' => get_config('mod_intersaberesplay', 'token'),
-    'mostrar_em_nova_pagina' => $intersaberesplay->targetblank,
-];
-
-$playservice = new play_service();
-$response = $playservice->access_via_plugin($postdata);
-
-echo $response;
+echo $OUTPUT->header();
+echo $OUTPUT->heading($intersaberesplay->name);
+echo $OUTPUT->render_from_template('mod_intersaberesplay/player', [
+    'launchurl' => $launchurl,
+    'title' => $intersaberesplay->name,
+    'newwindow' => $newwindow,
+    'launchaction' => (new moodle_url('/mod/intersaberesplay/launch.php'))->out(false),
+    'cmid' => $cm->id,
+    'sesskey' => sesskey(),
+]);
 
 echo $OUTPUT->footer();

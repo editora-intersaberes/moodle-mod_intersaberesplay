@@ -35,6 +35,8 @@ $string['externalid'] = 'External ID';
 $string['intersaberesplay:addinstance'] = 'Add a new Intersaberes Play activity';
 $string['intersaberesplay:view'] = 'View Intersaberes Play activity';
 $string['intersaberesplayname'] = 'Play';
+$string['invalidlaunchresponse'] = 'The Intersaberes Play service returned an invalid player URL.';
+$string['launchrequestfailed'] = 'Could not connect to the Intersaberes Play service. Please try again later.';
 $string['modulename'] = 'Intersaberes Play';
 $string['modulename_help'] = 'Intersaberes Play allows the integration of educational content from Editora Intersaberes directly into Moodle.
 
@@ -50,6 +52,7 @@ Features:
 $string['modulename_link'] = 'mod/intersaberesplay/view';
 $string['modulenameplural'] = 'Intersaberes Play';
 $string['name'] = 'Activity Name';
+$string['openplayer'] = 'Open Intersaberes Play in a new tab';
 $string['pluginadministration'] = 'Intersaberes Play Administration';
 $string['pluginname'] = 'Intersaberes Play';
 $string['privacy:metadata'] = 'The Intersaberes Play plugin does not store any personal data.';
