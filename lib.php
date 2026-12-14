@@ -90,7 +90,7 @@ function intersaberesplay_add_instance($data, $mform = null) {
     // Insert record and return the ID.
     $data->id = $DB->insert_record('intersaberesplay', $data);
 
-    // Note: intersaberesplay_grade_item_update($data) is disabled.
+    intersaberesplay_update_grades($data);
 
     return $data->id;
 }
@@ -123,55 +123,113 @@ function intersaberesplay_update_instance($data, $mform = null) {
         $data->targetblank = 0;
     }
 
-    // Note: intersaberesplay_grade_item_update($data) is disabled.
-
     // Update the record.
     $previous = $DB->get_record('intersaberesplay', ['id' => $data->id], '*', MUST_EXIST);
     (new \mod_intersaberesplay\local\institution_service())->set_selection_names($data, $previous);
-    return $DB->update_record('intersaberesplay', $data);
+    $result = $DB->update_record('intersaberesplay', $data);
+    intersaberesplay_update_grades($data);
+    return $result;
 }
 
 /**
- * Creates a record in mdl_grade_items if it does not exist.
+ * Update locally stored grade items without requesting data from Play.
+ *
+ * Play creates items, including their maximum grades, through Moodle's grade
+ * web service. Keep its item numbers and labels for separate tests.
  *
  * @param stdClass $intersaberesplay The activity instance.
- * @param mixed $grades The grades.
- * @return bool|int Result of grade_update.
+ * @param mixed $grades Grades for item zero, 'reset' for all items, or null for metadata only.
+ * @return int Result of grade_update.
  */
 function intersaberesplay_grade_item_update($intersaberesplay, $grades = null) {
     global $CFG;
     require_once($CFG->libdir . '/gradelib.php');
 
-    $playservice = new play_service();
-    $response = $playservice->get_maximum_test_weight([
-        'id_curso_instituicao' => $intersaberesplay->curso ?? null,
-        'id_disciplina_instituicao' => $intersaberesplay->disciplina ?? null,
-        'token' => get_config('mod_intersaberesplay', 'token'),
+    $items = grade_item::fetch_all([
+        'courseid' => $intersaberesplay->course,
+        'itemtype' => 'mod',
+        'itemmodule' => 'intersaberesplay',
+        'iteminstance' => $intersaberesplay->id,
     ]);
-    $response = json_decode($response, true);
-
-    $params = [
-        'itemname' => $intersaberesplay->name,
-        'gradetype' => GRADE_TYPE_VALUE,
-        'grademax' => $response['pesoProva'],
-        'grademin' => 0,
-    ];
-
-    if ($grades === 'reset') {
-        $params['reset'] = true;
-        $grades = null;
+    if ($grades !== null && $grades !== 'reset') {
+        $hasprimary = false;
+        foreach ($items ?: [] as $item) {
+            if ((int)$item->itemnumber === 0) {
+                $hasprimary = true;
+                break;
+            }
+        }
+        if (!$hasprimary) {
+            debugging('Cannot update Intersaberes Play grades before Play defines grade item zero.', DEBUG_DEVELOPER);
+            return GRADE_UPDATE_FAILED;
+        }
     }
 
-    return grade_update(
-        'mod/intersaberesplay',
-        $intersaberesplay->course,
-        'mod',
-        'intersaberesplay',
-        $intersaberesplay->id,
-        0,
-        $grades,
-        $params
-    );
+    foreach ($items ?: [] as $item) {
+        $itemgrades = $grades !== 'reset' && (int)$item->itemnumber === 0 ? $grades : null;
+        if ($grades !== 'reset' && $itemgrades === null && $item->is_locked()) {
+            continue;
+        }
+        $params = [
+            'itemname' => $item->itemname,
+            'gradetype' => $item->gradetype,
+            'grademax' => $item->grademax,
+            'grademin' => $item->grademin,
+        ];
+        if ($grades === 'reset') {
+            $params['reset'] = true;
+        }
+        $result = grade_update('mod/intersaberesplay', $intersaberesplay->course, 'mod', 'intersaberesplay',
+            $intersaberesplay->id, $item->itemnumber, $itemgrades, $params);
+        if ($result !== GRADE_UPDATE_OK) {
+            return $result;
+        }
+    }
+
+    // A new activity has no grade items until Play sends its first result.
+    return GRADE_UPDATE_OK;
+}
+
+/**
+ * Refresh the gradebook metadata, preserving grades received through the web service.
+ *
+ * There is no separate local submission table from which to rebuild grades.
+ *
+ * @param stdClass $intersaberesplay The activity instance.
+ * @param int $userid Optional user ID, unused because existing grades are not resubmitted.
+ * @param bool $nullifnone Unused; missing results must not clear received grades.
+ * @return void
+ */
+function intersaberesplay_update_grades($intersaberesplay, $userid = 0, $nullifnone = true) {
+    if (intersaberesplay_grade_item_update($intersaberesplay) !== GRADE_UPDATE_OK) {
+        throw new moodle_exception('gradeupdatefailed', 'mod_intersaberesplay');
+    }
+}
+
+/**
+ * Delete all grade items belonging to an activity.
+ *
+ * @param stdClass $intersaberesplay The activity instance.
+ * @return int Result of grade_update.
+ */
+function intersaberesplay_grade_item_delete($intersaberesplay) {
+    global $CFG;
+    require_once($CFG->libdir . '/gradelib.php');
+
+    $items = grade_item::fetch_all([
+        'courseid' => $intersaberesplay->course,
+        'itemtype' => 'mod',
+        'itemmodule' => 'intersaberesplay',
+        'iteminstance' => $intersaberesplay->id,
+    ]);
+    foreach ($items ?: [] as $item) {
+        $result = grade_update('mod/intersaberesplay', $intersaberesplay->course, 'mod', 'intersaberesplay',
+            $intersaberesplay->id, $item->itemnumber, null, ['deleted' => true]);
+        if ($result !== GRADE_UPDATE_OK) {
+            return $result;
+        }
+    }
+    return GRADE_UPDATE_OK;
 }
 
 /**
@@ -185,7 +243,7 @@ function intersaberesplay_supports($feature) {
         case FEATURE_GRADE_HAS_GRADE:
             return true;
         case FEATURE_GRADE_OUTCOMES:
-            return true;
+            return false;
         case FEATURE_MOD_INTRO:
             return true;
         case FEATURE_BACKUP_MOODLE2:
@@ -211,8 +269,9 @@ function intersaberesplay_delete_instance($id) {
         return false;
     }
 
-    // Delete related data if any.
-    // Example: $DB->delete_records('intersaberesplay_somechildtable', ['intersaberesplayid' => $id]).
+    if (intersaberesplay_grade_item_delete($record) !== GRADE_UPDATE_OK) {
+        throw new moodle_exception('gradeupdatefailed', 'mod_intersaberesplay');
+    }
 
     // Delete the main instance.
     $DB->delete_records('intersaberesplay', ['id' => $id]);

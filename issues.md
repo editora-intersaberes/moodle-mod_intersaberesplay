@@ -26,7 +26,7 @@ Hello, thank you for reporting this issue.
 
 We replaced the null privacy provider with a metadata provider that declares the external Intersaberes Play service and describes the data fields sent by each integration call.
 
-After checking the Play launch flow, we kept the learner ID, full name, email, course/activity IDs, institutional discipline ID, site URL, token, and JSON response format because the API uses them to create or update the learner, select the discipline, and generate the Moodle return/progress context. We removed the Moodle username, course/activity names, site name, support contacts, institutional course ID, and new-tab flag from the JSON launch request when they were not used there. Site/support details remain only in demo institution registration. The institutional course ID is sent only when listing disciplines and querying the maximum test weight.
+After checking the Play launch flow, we kept the learner ID, full name, email, course/activity IDs, institutional discipline ID, site URL, token, and JSON response format because the API uses them to create or update the learner, select the discipline, and generate the Moodle return/progress context. We removed the Moodle username, course/activity names, site name, support contacts, institutional course ID, and new-tab flag from the JSON launch request when they were not used there. Site/support details remain only in demo institution registration. The institutional course ID is sent only when listing disciplines.
 
 The README documents these transfers and their purposes.
 
@@ -66,5 +66,22 @@ Hello, thank you for reporting this issue.
 The course activity list page now requires course login and lists the Intersaberes Play instances using `get_all_instances_in_course()`, respecting activity visibility and the user's view capability. The page uses Moodle's standard layout and displays section names, activity links and formatted descriptions, or an informational message when no activities are available.
 
 Opening this page triggers the plugin's `course_module_instance_list_viewed` event in the course context, with a course record snapshot. It does not contact the Play service.
+
+Thank you.
+
+## #25 — Complete the gradebook support or remove it
+
+Issue: https://github.com/editora-intersaberes/moodle-mod_intersaberesplay/issues/25
+
+Hello, thank you for reporting this issue.
+
+We retained grade support and addressed the reported issues:
+
+- Added `intersaberesplay_update_grades()` alongside `intersaberesplay_grade_item_update()`, resolving the missing-callback warning.
+- Removed the remote API call and unchecked `pesoProva` access from grade item updates. Maximum grades are stored locally in Moodle's gradebook and reused without contacting the external service.
+- Preserved existing grade items and learner results during gradebook refreshes. Activities without results do not create grade items with an arbitrary maximum.
+- Set `FEATURE_GRADE_OUTCOMES` to false because learning outcomes are not implemented. `FEATURE_GRADE_HAS_GRADE` remains enabled.
+
+Activity duplication through Moodle's backup/restore flow and preservation of existing grades were tested on Moodle 4.5.
 
 Thank you.

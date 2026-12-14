@@ -48,6 +48,28 @@ mesmo após sair e entrar novamente. Ao editar uma atividade sem atualizar as
 listas, a seleção já salva é mantida. Para registrar os nomes de atividades
 antigas, busque as listas e salve a atividade uma vez.
 
+## Notas das provas
+
+Quando a integração de notas está configurada no Play e o serviço web
+`core_grades_update_grades` está autorizado no Moodle, o Play envia os resultados
+das provas diretamente ao boletim. Cada prova mantém a numeração de item já
+utilizada pela integração, inclusive para clientes existentes.
+Os nomes, limites de nota e resultados enviados ficam armazenados localmente no
+boletim do Moodle.
+
+Atualizar, duplicar ou restaurar uma atividade não consulta o Play para buscar
+pesos de provas e não apaga as notas já recebidas. Novas atividades só recebem
+itens de nota quando o Play envia os primeiros resultados; o plugin não inventa
+uma nota máxima quando esses dados ainda não existem. Desfechos de aprendizagem
+(`outcomes`) não são suportados.
+
+O progresso das aulas continua disponível dentro do Play, mas não é enviado
+como nota ao boletim. O Play deve ser atualizado para impedir que o percentual
+sobrescreva uma nota de prova. Essa correção não altera os endpoints de envio
+de notas nem renumera os itens existentes. Se uma nota já foi sobrescrita,
+é necessário reenviá-la pela sincronização de notas do Play; atualizar o plugin
+não recupera o valor anterior automaticamente.
+
 ##  Conteúdo de demonstração
 
 Após o administrador registrar a instituição de demonstração, o Play disponibiliza conteúdo de exemplo para:
@@ -72,9 +94,6 @@ token ao Play e mantém as listas retornadas na sessão do usuário para a
 configuração da atividade. Elas podem ser atualizadas pelo mesmo botão.
 Somente os nomes do curso e da disciplina selecionados são salvos junto à
 atividade, sem manter uma cópia permanente do catálogo completo.
-
-Quando a integração de notas consulta o peso máximo da prova, também envia os
-identificadores institucionais do curso e da disciplina e o token.
 
 Quando ainda não há token configurado, o administrador pode optar por registrar
 uma instituição de demonstração. Após o aviso e a confirmação, são enviados o

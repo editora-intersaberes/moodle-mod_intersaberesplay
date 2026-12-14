@@ -113,16 +113,6 @@ class play_service {
     }
 
     /**
-     * Get the maximum weight of tests.
-     *
-     * @param array $data Parameters to send.
-     * @return string API response.
-     */
-    public function get_maximum_test_weight(array $data): string {
-        return $this->request('api/player/buscar-peso-maximo', $data);
-    }
-
-    /**
      * Send HTTP request to the API.
      * 
      * @param string $endpoint The API endpoint.
