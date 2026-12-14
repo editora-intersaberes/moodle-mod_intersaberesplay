@@ -56,3 +56,15 @@ The plugin now sends the token in POST request bodies instead of URL query param
 
 
 Thank you.
+
+## #24 — The activity list page (index.php) is empty
+
+Issue: https://github.com/editora-intersaberes/moodle-mod_intersaberesplay/issues/24
+
+Hello, thank you for reporting this issue.
+
+The course activity list page now requires course login and lists the Intersaberes Play instances using `get_all_instances_in_course()`, respecting activity visibility and the user's view capability. The page uses Moodle's standard layout and displays section names, activity links and formatted descriptions, or an informational message when no activities are available.
+
+Opening this page triggers the plugin's `course_module_instance_list_viewed` event in the course context, with a course record snapshot. It does not contact the Play service.
+
+Thank you.
