@@ -14,7 +14,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Filter disciplines based on selected course.
+ * Load and filter the Play catalog when requested by the activity editor.
  *
  * @module mod_intersaberesplay/filter_disciplines
  * @copyright 2026 Editora Intersaberes
@@ -25,53 +25,76 @@ define('mod_intersaberesplay/filter_disciplines', [], function() {
     'use strict';
 
     return {
-        init: function(allDisciplines) {
-                const courseSelect = document.getElementById('id_curso');
-                const disciplineSelect = document.getElementById('id_disciplina');
+        init: function(disciplines, url, courseid, cmid, sesskey, loading, loaded, empty, error, refresh) {
+            const courseSelect = document.getElementById('id_curso');
+            const disciplineSelect = document.getElementById('id_disciplina');
+            const button = document.getElementById('intersaberesplay-loadcatalog');
+            const status = document.getElementById('intersaberesplay-catalogstatus');
+            if (!courseSelect || !disciplineSelect) {
+                return;
+            }
 
-                if (!courseSelect || !disciplineSelect || !Array.isArray(allDisciplines)) {
-                    return;
-                }
-
-                /**
-                 * Filter disciplines based on course selection.
-                 *
-                 * @param {number|string} courseId The selected course ID.
-                 */
-                const filterDisciplines = function(courseId) {
-                    const currentValue = disciplineSelect.value;
-                    const placeholder = disciplineSelect.querySelector('option[value=""]');
-
-                    disciplineSelect.innerHTML = '';
-                    if (placeholder) {
-                        disciplineSelect.appendChild(placeholder);
+            const updateDisciplines = function() {
+                const current = disciplineSelect.value;
+                const placeholder = disciplineSelect.options[0].cloneNode(true);
+                disciplineSelect.replaceChildren(placeholder);
+                disciplines.forEach(function(discipline) {
+                    if (String(discipline.id_curso_instituicao) === courseSelect.value) {
+                        disciplineSelect.add(new Option(discipline.nome_disciplina, discipline.id_disciplina_instituicao));
                     }
-
-                    allDisciplines.forEach(function(discipline) {
-                        if (!courseId || String(discipline.id_curso_instituicao) === String(courseId)) {
-                            const option = document.createElement('option');
-                            option.value = discipline.id_disciplina_instituicao;
-                            option.textContent = discipline.nome_disciplina;
-                            disciplineSelect.appendChild(option);
-                        }
-                    });
-
-                    if (currentValue) {
-                        const currentOption = Array.from(disciplineSelect.options).find(function(opt) {
-                            return opt.value === currentValue;
-                        });
-                        if (currentOption) {
-                            disciplineSelect.value = currentValue;
-                        }
-                    }
-                };
-
-                filterDisciplines(courseSelect.value);
-                courseSelect.addEventListener('change', function() {
-                    filterDisciplines(this.value);
                 });
+                disciplineSelect.value = Array.from(disciplineSelect.options).some(option => option.value === current) ?
+                    current : '';
+            };
 
-
-        }
+            courseSelect.addEventListener('change', updateDisciplines);
+            updateDisciplines();
+            if (!button || !status) {
+                return;
+            }
+            button.addEventListener('click', async function() {
+                button.disabled = true;
+                status.classList.remove('text-success', 'text-danger');
+                status.classList.add('text-muted');
+                status.textContent = loading;
+                button.setAttribute('aria-busy', 'true');
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                        body: new URLSearchParams({courseid: courseid, cmid: cmid, sesskey: sesskey}),
+                    });
+                    if (!response.ok) {
+                        throw new Error('Catalog request failed');
+                    }
+                    const catalog = await response.json();
+                    if (!Array.isArray(catalog.courses) || !Array.isArray(catalog.disciplines)) {
+                        throw new Error('Invalid catalog response');
+                    }
+                    const current = courseSelect.value;
+                    const placeholder = courseSelect.options[0].cloneNode(true);
+                    courseSelect.replaceChildren(placeholder);
+                    catalog.courses.forEach(function(course) {
+                        courseSelect.add(new Option(course.nome_curso, course.id_curso_instituicao));
+                    });
+                    courseSelect.value = Array.from(courseSelect.options).some(option => option.value === current) ? current : '';
+                    disciplines = catalog.disciplines;
+                    updateDisciplines();
+                    const hasContent = catalog.courses.length && catalog.disciplines.length;
+                    status.classList.remove('text-muted');
+                    status.classList.add(hasContent ? 'text-success' : 'text-danger');
+                    status.textContent = hasContent ? loaded : empty;
+                    button.textContent = refresh;
+                } catch (exception) {
+                    status.classList.remove('text-muted');
+                    status.classList.add('text-danger');
+                    status.textContent = error;
+                } finally {
+                    button.disabled = false;
+                    button.removeAttribute('aria-busy');
+                }
+            });
+        },
     };
 });

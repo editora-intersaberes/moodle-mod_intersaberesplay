@@ -39,12 +39,34 @@ class mod_intersaberesplay_mod_form extends moodleform_mod {
      * @return void
      */
     public function definition() {
-        global $PAGE, $CFG;
+        global $PAGE;
 
         $mform = $this->_form;
-
-        // Keep automatic demo registration, but never break the form on network policy failures.
-        $this->register_demo_institution();
+        $catalog = (new \mod_intersaberesplay\local\institution_service())->get_catalog();
+        $courseoptions = [];
+        $disciplines = $catalog['disciplines'] ?? [];
+        foreach ($catalog['courses'] ?? [] as $course) {
+            $courseoptions[$course['id_curso_instituicao']] = s($course['nome_curso']);
+        }
+        if (!empty($this->current->curso) && !isset($courseoptions[$this->current->curso])) {
+            $courseoptions[$this->current->curso] = get_string('savedselection', 'mod_intersaberesplay', $this->current->curso);
+        }
+        if (!empty($this->current->disciplina)) {
+            $found = false;
+            foreach ($disciplines as $discipline) {
+                if ($discipline['id_disciplina_instituicao'] == $this->current->disciplina) {
+                    $found = true;
+                    break;
+                }
+            }
+            if (!$found) {
+                $disciplines[] = [
+                    'id_curso_instituicao' => $this->current->curso ?? 0,
+                    'id_disciplina_instituicao' => $this->current->disciplina,
+                    'nome_disciplina' => get_string('savedselection', 'mod_intersaberesplay', $this->current->disciplina),
+                ];
+            }
+        }
 
         // Activity name.
         $mform->addElement('text', 'name', get_string('name', 'mod_intersaberesplay'), ['size' => 50]);
@@ -54,36 +76,48 @@ class mod_intersaberesplay_mod_form extends moodleform_mod {
         // Standard intro/description field.
         $this->standard_intro_elements();
 
+        if (get_config('mod_intersaberesplay', 'token')) {
+            $instruction = html_writer::tag('p', get_string('cataloginstruction', 'mod_intersaberesplay'),
+                ['class' => 'text-muted mb-2']);
+            $button = html_writer::tag('button',
+                get_string($catalog === null ? 'loadcatalog' : 'refreshcatalog', 'mod_intersaberesplay'),
+                ['type' => 'button', 'id' => 'intersaberesplay-loadcatalog', 'class' => 'btn btn-outline-primary']
+            );
+            $status = html_writer::tag('div', '', [
+                'id' => 'intersaberesplay-catalogstatus',
+                'class' => 'small mt-2',
+                'role' => 'status',
+                'aria-live' => 'polite',
+            ]);
+            $mform->addElement('static', 'loadcatalog', '', $instruction . $button . $status);
+        } else {
+            $mform->addElement('static', 'integrationnotice', '', html_writer::div(
+                get_string('tokenrequired', 'mod_intersaberesplay'),
+                'alert alert-warning mb-0',
+                ['role' => 'status']
+            ));
+        }
+
         // Course selection.
-        $courseoptions = $this->get_courses_from_api();
         $mform->addElement(
-            'autocomplete',
+            'select',
             'curso',
             get_string('curso', 'mod_intersaberesplay'),
-            $courseoptions,
-            [
-                'multiple' => false,
-                'noselectionstring' => get_string('select', 'mod_intersaberesplay'),
-            ]
+            ['' => get_string('select', 'mod_intersaberesplay')] + $courseoptions
         );
         $mform->addRule('curso', null, 'required', null, 'client');
         $mform->setType('curso', PARAM_INT);
 
         // Discipline selection.
-        $disciplines = $this->get_disciplines_from_api();
         $disciplineoptions = [];
         foreach ($disciplines as $discipline) {
-            $disciplineoptions[$discipline['id_disciplina_instituicao']] = $discipline['nome_disciplina'];
+            $disciplineoptions[$discipline['id_disciplina_instituicao']] = s($discipline['nome_disciplina']);
         }
         $mform->addElement(
-            'autocomplete',
+            'select',
             'disciplina',
             get_string('disciplina', 'mod_intersaberesplay'),
-            $disciplineoptions,
-            [
-                'multiple' => false,
-                'noselectionstring' => get_string('select', 'mod_intersaberesplay'),
-            ]
+            ['' => get_string('select', 'mod_intersaberesplay')] + $disciplineoptions
         );
         $mform->addRule('disciplina', null, 'required', null, 'client');
         $mform->setType('disciplina', PARAM_INT);
@@ -101,167 +135,23 @@ class mod_intersaberesplay_mod_form extends moodleform_mod {
         $mform->setType('targetblank', PARAM_INT);
 
         // Load AMD JavaScript for dynamic updates.
-        $PAGE->requires->js_call_amd('mod_intersaberesplay/filter_disciplines', 'init', [$disciplines]);
+        $PAGE->requires->js_call_amd('mod_intersaberesplay/filter_disciplines', 'init', [
+            $disciplines,
+            (new moodle_url('/mod/intersaberesplay/load_catalog.php'))->out(false),
+            $this->_course->id,
+            $this->_cm->id ?? 0,
+            sesskey(),
+            get_string('catalogloading', 'mod_intersaberesplay'),
+            get_string('catalogloaded', 'mod_intersaberesplay'),
+            get_string('catalogempty', 'mod_intersaberesplay'),
+            get_string('catalogrequestfailed', 'mod_intersaberesplay'),
+            get_string('refreshcatalog', 'mod_intersaberesplay'),
+        ]);
 
         // Standard course module elements.
         $this->standard_coursemodule_elements(false);
 
         // Action buttons.
         $this->add_action_buttons();
-    }
-
-
-    /**
-     * Register demo institution if needed.
-     *
-     * @return void
-     */
-    private function register_demo_institution() {
-
-        $token = get_config('mod_intersaberesplay', 'token');
-        if (!empty($token)) {
-            // Token already configured.
-            return;
-        }
-        $baseurl = 'https://play.intersaberes.com';
-        if (defined('INTERSABERES_PLAY_URL')) {
-            $baseurl = INTERSABERES_PLAY_URL;
-        }
-        $apiurl = $baseurl . '/api/instituicao/cadastrar-instituicao-demo';
-
-        // Avoid triggering Moodle blocked URL warnings in restricted environments.
-        $host = (string)parse_url($apiurl, PHP_URL_HOST);
-        if ($this->is_host_blocked_by_moodle($host)) {
-            return;
-        }
-
-        global $SITE, $CFG;
-        $data = [
-            'site' => $SITE->fullname,
-            'site_url' => $CFG->wwwroot,
-            'support_name' => get_config('moodle', 'supportname'),
-            'support_email' => get_config('moodle', 'supportemail'),
-        ];
-        $curl = new \curl();
-        $curl->setopt([
-            'CURLOPT_SSL_VERIFYPEER' => strpos($apiurl, 'https://') === 0,
-            'CURLOPT_TIMEOUT' => 60,
-        ]);
-        try {
-            $response = $curl->post($apiurl, $data);
-            $response = json_decode($response, true);
-            if (!empty($response['token_plugin'])) {
-                set_config('token', $response['token_plugin'], 'mod_intersaberesplay');
-            }
-        } catch (\Throwable $e) {
-            // Do not block activity creation when outbound HTTP is restricted in QA.
-            return;
-        }
-    }
-
-    /**
-     * Check whether the host is blocked by Moodle cURL security settings.
-     *
-     * @param string $host Target host.
-     * @return bool
-     */
-    private function is_host_blocked_by_moodle(string $host): bool {
-        global $CFG;
-
-        if ($host === '' || empty($CFG->curlsecurityblockedhosts)) {
-            return false;
-        }
-
-        $entries = preg_split('/[\s,;]+/', (string)$CFG->curlsecurityblockedhosts, -1, PREG_SPLIT_NO_EMPTY);
-        foreach ($entries as $entry) {
-            $entry = trim(strtolower($entry));
-            if ($entry === '') {
-                continue;
-            }
-
-            $hostlower = strtolower($host);
-            if ($hostlower === $entry || substr($hostlower, -strlen('.' . $entry)) === '.' . $entry) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-
-    /**
-     * Get courses from API.
-     *
-     * @return array List of courses.
-     */
-    private function get_courses_from_api(): array {
-        $options = [];
-        $token = get_config('mod_intersaberesplay', 'token');
-        if (empty($token)) {
-            return $options;
-        }
-
-        $baseurl = 'https://play.intersaberes.com';
-        if (defined('INTERSABERES_PLAY_URL')) {
-            $baseurl = INTERSABERES_PLAY_URL;
-        }
-
-        $apiurl = $baseurl . '/api/instituicao/listar-cursos?token=' . urlencode($token);
-
-        $curl = new \curl();
-        $curl->setopt([
-            'CURLOPT_SSL_VERIFYPEER' => strpos($apiurl, 'https://') === 0,
-        ]);
-
-        $response = $curl->get($apiurl);
-
-        if ($response) {
-            $data = json_decode($response, true);
-            if (!empty($data['lista'])) {
-                foreach ($data['lista'] as $item) {
-                    $options[$item['id_curso_instituicao']] = $item['nome_curso'];
-                }
-            }
-        }
-
-        return $options;
-    }
-
-    /**
-     * Get disciplines from API.
-     *
-     * @param int|null $idcursoinstituicao Optional course institution ID.
-     * @return array List of disciplines.
-     */
-    private function get_disciplines_from_api($idcursoinstituicao = null): array {
-        $options = [];
-        $token = get_config('mod_intersaberesplay', 'token');
-        if (empty($token)) {
-            return $options;
-        }
-
-        $baseurl = 'https://play.intersaberes.com';
-
-        if (defined('INTERSABERES_PLAY_URL')) {
-            $baseurl = INTERSABERES_PLAY_URL;
-        }
-
-        $apiurl = $baseurl . '/api/instituicao/listar-disciplinas?token=' . urlencode($token);
-        if (!empty($idcursoinstituicao)) {
-            $apiurl .= '&idCursoInstituicao=' . urlencode($idcursoinstituicao);
-        }
-        $curl = new \curl();
-        $curl->setopt([
-            'CURLOPT_SSL_VERIFYPEER' => strpos($apiurl, 'https://') === 0,
-        ]);
-        $response = $curl->get($apiurl);
-
-        if ($response) {
-            $data = json_decode($response, true);
-            if (!empty($data['lista'])) {
-                return $data['lista'];
-            }
-        }
-        return $options;
     }
 }

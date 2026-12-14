@@ -33,4 +33,14 @@ if ($ADMIN->fulltree) {
         '', // Default value.
         PARAM_TEXT
     ));
+    $settings->add(new admin_setting_heading(
+        'mod_intersaberesplay/institution',
+        get_string('institutionmanagement', 'mod_intersaberesplay'),
+        html_writer::tag('p', get_string('institutionmanagementdesc', 'mod_intersaberesplay')) .
+        html_writer::link(
+            new moodle_url('/mod/intersaberesplay/institution.php'),
+            get_string('institutionmanagementlink', 'mod_intersaberesplay'),
+            ['class' => 'btn btn-outline-primary']
+        )
+    ));
 }

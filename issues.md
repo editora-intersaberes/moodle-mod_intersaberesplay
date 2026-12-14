@@ -31,3 +31,17 @@ After checking the Play launch flow, we kept the learner ID, full name, email, c
 The README documents these transfers and their purposes.
 
 Thank you.
+
+## #22 — Opening the activity form registers the site with the vendor without consent
+
+Issue: https://github.com/editora-intersaberes/moodle-mod_intersaberesplay/issues/22
+
+Hello, thank you for reporting this issue.
+
+The activity form no longer registers an institution or contacts the Play service when it opens. An administrator may explicitly register a demo institution from the plugin settings after seeing which site and support contact details will be sent. The registration requires administrator permission, a POST request and a valid session key, and it does not replace an existing integration token.
+
+When configuring an activity, the editor can explicitly request the current course and discipline lists from Play. These lists are kept in the user's session for form validation. If no token is configured, the form explains that the administrator must enter a token or register a demo institution.
+
+The README has been updated to describe these steps and transfers.
+
+Thank you.

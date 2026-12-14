@@ -8,7 +8,7 @@ O **Intersaberes Play** permite adicionar, dentro de um curso no Moodle, uma ati
 
 A atividade funciona como um ponto de integração e apresentação, permitindo que alunos e professores conheçam cursos e disciplinas disponíveis na plataforma.
 
-Além disso, o plugin já acompanha um **curso e uma disciplina de exemplo**, possibilitando que administradores e professores testem o funcionamento imediatamente após a instalação.
+O administrador pode registrar uma instituição de demonstração para que professores testem os conteúdos disponíveis.
 
 ##  Objetivo
 
@@ -27,6 +27,7 @@ Facilitar a divulgação e demonstração dos conteúdos da plataforma Intersabe
 2. Acesse o Moodle como administrador
 3. Acesse **Administração do site > Plugins**
 4. Siga as instruções para concluir a instalação
+5. Nas configurações do Intersaberes Play, informe o token ou registre uma instituição de demonstração.
 
 ##  Como usar
 
@@ -34,11 +35,12 @@ Facilitar a divulgação e demonstração dos conteúdos da plataforma Intersabe
 2. Ative o modo de edição
 3. Clique em **"Adicionar atividade ou recurso"**
 4. Selecione **"Intersaberes Play"**
-5. Configure conforme necessário e salve
+5. Clique em **Buscar cursos e disciplinas no Intersaberes Play** (ou **Atualizar cursos e disciplinas**),
+   selecione o conteúdo e salve.
 
 ##  Conteúdo de demonstração
 
-Após a instalação, o plugin disponibiliza conteúdo de exemplo (curso e disciplina) para:
+Após o administrador registrar a instituição de demonstração, o Play disponibiliza conteúdo de exemplo para:
 
 - Testar a funcionalidade
 - Avaliar a experiência do usuário
@@ -55,16 +57,18 @@ resposta. Nome e e-mail são usados para criar ou atualizar a conta no Intersabe
 Play. Os IDs do curso e da atividade são usados no
 contexto do lançamento e no retorno/progresso ao Moodle.
 
-Nas chamadas de consulta de cursos e disciplinas, o plugin envia o token e,
-quando necessário, o identificador institucional do curso selecionado.
+Quando o professor solicita a busca de cursos e disciplinas, o plugin envia o
+token ao Play e mantém as listas retornadas na sessão do usuário para a
+configuração da atividade. Elas podem ser atualizadas pelo mesmo botão.
 
 Quando a integração de notas consulta o peso máximo da prova, também envia os
 identificadores institucionais do curso e da disciplina e o token.
 
-Quando ainda não há token configurado, ao criar uma atividade o plugin também
-registra automaticamente uma instituição de demonstração e envia o nome e a URL
-do site Moodle, além do nome e e-mail de suporte configurados no Moodle, para
-obter o token.
+Quando ainda não há token configurado, o administrador pode optar por registrar
+uma instituição de demonstração. Após o aviso e a confirmação, são enviados o
+nome e a URL do site Moodle e o nome e e-mail de suporte configurados no Moodle
+para obter o token. Abrir o formulário da atividade não registra a instituição
+nem consulta o Play automaticamente.
 
 O nome de usuário do aluno, os nomes do curso e da atividade, o nome do site,
 os contatos de suporte e a opção de nova aba não são necessários no lançamento
@@ -75,10 +79,29 @@ A política de retenção e o tratamento posterior dos dados enviados são
 responsabilidade do serviço externo.
 
 ## Comando para criar zip do plugin
-´´´
-    git archive --format=zip --output=plugin.zip --prefix=intersaberesplay/ HEAD
 
-´´´
+O comando abaixo inclui somente os arquivos do commit `HEAD`. Alterações ainda
+não commitadas e arquivos novos não rastreados não serão incluídos no ZIP.
+
+```bash
+git archive --format=zip --output=plugin.zip --prefix=intersaberesplay/ HEAD
+
+python3 - <<'PY'
+import os
+import subprocess
+import zipfile
+
+files = subprocess.check_output(
+    ['git', 'ls-files', '-co', '--exclude-standard', '-z']
+).split(b'\0')
+
+with zipfile.ZipFile('plugin.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+    for name in filter(None, files):
+        path = os.fsdecode(name)
+        archive.write(path, 'intersaberesplay/' + path)
+PY
+
+```
 
 ##  Autor
 
@@ -86,7 +109,7 @@ responsabilidade do serviço externo.
 
 ##  Versão
 
-1.0.5
+1.0.6
 
 
 ##  Licença
