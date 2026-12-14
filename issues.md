@@ -54,6 +54,5 @@ Hello, thank you for reporting this issue.
 
 The plugin now sends the token in POST request bodies instead of URL query parameters for both catalog requests and the legacy discipline endpoint. The token setting uses Moodle's `admin_setting_configpasswordunmask` so it is masked by default.
 
-The Play API has been updated to accept the catalog token in POST data while retaining GET compatibility for existing clients. The API update must be deployed before this plugin update.
 
 Thank you.
