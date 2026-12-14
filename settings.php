@@ -25,11 +25,17 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($ADMIN->fulltree) {
+    $integrationurl = new moodle_url('/mod/intersaberesplay/institution.php');
+    $tokendescription = get_string('token_desc', 'mod_intersaberesplay') . "\n\n" .
+        html_writer::link($integrationurl, get_string('institutionmanagementlink', 'mod_intersaberesplay'), [
+            'class' => 'btn btn-outline-primary',
+        ]);
+
     // Token configuration setting.
     $settings->add(new admin_setting_configpasswordunmask(
         'mod_intersaberesplay/token',
         get_string('token', 'mod_intersaberesplay'),
-        get_string('token_desc', 'mod_intersaberesplay'),
+        $tokendescription,
         '' // Default value.
     ));
     $settings->add(new admin_setting_heading(
