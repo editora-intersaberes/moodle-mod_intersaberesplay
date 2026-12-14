@@ -26,12 +26,11 @@ defined('MOODLE_INTERNAL') || die();
 
 if ($ADMIN->fulltree) {
     // Token configuration setting.
-    $settings->add(new admin_setting_configtext(
+    $settings->add(new admin_setting_configpasswordunmask(
         'mod_intersaberesplay/token',
         get_string('token', 'mod_intersaberesplay'),
         get_string('token_desc', 'mod_intersaberesplay'),
-        '', // Default value.
-        PARAM_TEXT
+        '' // Default value.
     ));
     $settings->add(new admin_setting_heading(
         'mod_intersaberesplay/institution',

@@ -45,6 +45,8 @@ class backup_intersaberesplay_activity_structure_step extends backup_activity_st
                 'introformat',
                 'curso',
                 'disciplina',
+                'cursoname',
+                'disciplinaname',
                 'targetblank',
                 'timemodified',
                 'timecreated',

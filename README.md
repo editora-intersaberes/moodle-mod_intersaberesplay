@@ -38,6 +38,16 @@ Facilitar a divulgação e demonstração dos conteúdos da plataforma Intersabe
 5. Clique em **Buscar cursos e disciplinas no Intersaberes Play** (ou **Atualizar cursos e disciplinas**),
    selecione o conteúdo e salve.
 
+Os campos **Curso** e **Disciplina** ficam ocultos até a primeira busca terminar com
+sucesso e permanecem visíveis ao reabrir o formulário enquanto as listas estiverem
+na sessão. Depois, digite parte do nome para pesquisar nas listas carregadas.
+As disciplinas são filtradas pelo curso selecionado.
+
+Ao salvar a atividade, os nomes selecionados ficam registrados para exibição
+mesmo após sair e entrar novamente. Ao editar uma atividade sem atualizar as
+listas, a seleção já salva é mantida. Para registrar os nomes de atividades
+antigas, busque as listas e salve a atividade uma vez.
+
 ##  Conteúdo de demonstração
 
 Após o administrador registrar a instituição de demonstração, o Play disponibiliza conteúdo de exemplo para:
@@ -60,6 +70,8 @@ contexto do lançamento e no retorno/progresso ao Moodle.
 Quando o professor solicita a busca de cursos e disciplinas, o plugin envia o
 token ao Play e mantém as listas retornadas na sessão do usuário para a
 configuração da atividade. Elas podem ser atualizadas pelo mesmo botão.
+Somente os nomes do curso e da disciplina selecionados são salvos junto à
+atividade, sem manter uma cópia permanente do catálogo completo.
 
 Quando a integração de notas consulta o peso máximo da prova, também envia os
 identificadores institucionais do curso e da disciplina e o token.

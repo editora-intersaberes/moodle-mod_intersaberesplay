@@ -94,5 +94,16 @@ function xmldb_intersaberesplay_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026072100, 'intersaberesplay');
     }
 
+    if ($oldversion < 2026121404) {
+        $table = new xmldb_table('intersaberesplay');
+        foreach (['cursoname', 'disciplinaname'] as $name) {
+            $field = new xmldb_field($name, XMLDB_TYPE_TEXT);
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        upgrade_mod_savepoint(true, 2026121404, 'intersaberesplay');
+    }
+
     return true;
 }

@@ -52,7 +52,7 @@ class institution_service {
             'site_url' => $CFG->wwwroot,
             'support_name' => get_config('moodle', 'supportname'),
             'support_email' => get_config('moodle', 'supportemail'),
-        ], true);
+        ], 'demoregistrationfailed');
         if (empty($response['ok']) || empty($response['token_plugin']) || !is_string($response['token_plugin'])) {
             throw new \moodle_exception('demoregistrationfailed', 'mod_intersaberesplay');
         }
@@ -77,10 +77,9 @@ class institution_service {
             throw new \moodle_exception('tokenrequired', 'mod_intersaberesplay');
         }
 
-        $courses = $this->request('listar-cursos', ['token' => $token]);
-        $disciplines = $this->request('listar-disciplinas', ['token' => $token]);
-        if (empty($courses['ok']) || !isset($courses['lista']) || !is_array($courses['lista'])
-                || empty($disciplines['ok']) || !isset($disciplines['lista']) || !is_array($disciplines['lista'])) {
+        $courses = $this->request('listar-cursos', ['token' => $token], 'catalogrequestfailed');
+        $disciplines = $this->get_disciplines();
+        if (empty($courses['ok']) || !isset($courses['lista']) || !is_array($courses['lista'])) {
             throw new \moodle_exception('catalogrequestfailed', 'mod_intersaberesplay');
         }
         $courseitems = [];
@@ -97,7 +96,7 @@ class institution_service {
             $courseitems[] = $course;
         }
         $disciplineitems = [];
-        foreach ($disciplines['lista'] as $discipline) {
+        foreach ($disciplines as $discipline) {
             if (is_array($discipline) && isset($discipline['id_disciplina_instituicao'])
                     && $discipline['id_disciplina_instituicao'] === '') {
                 continue;
@@ -126,6 +125,29 @@ class institution_service {
     }
 
     /**
+     * Fetch disciplines from Play, optionally restricted to an institutional course.
+     *
+     * @param int $courseid Institutional course ID, or zero for all courses.
+     * @return array
+     */
+    public function get_disciplines(int $courseid = 0): array {
+        $token = get_config('mod_intersaberesplay', 'token');
+        if (!$token) {
+            throw new \moodle_exception('tokenrequired', 'mod_intersaberesplay');
+        }
+
+        $data = ['token' => $token];
+        if ($courseid) {
+            $data['idCursoInstituicao'] = $courseid;
+        }
+        $response = $this->request('listar-disciplinas', $data, 'catalogrequestfailed');
+        if (empty($response['ok']) || !isset($response['lista']) || !is_array($response['lista'])) {
+            throw new \moodle_exception('catalogrequestfailed', 'mod_intersaberesplay');
+        }
+        return $response['lista'];
+    }
+
+    /**
      * Return the locally stored catalog if it belongs to the configured token and service.
      *
      * @return array|null
@@ -147,6 +169,35 @@ class institution_service {
     }
 
     /**
+     * Save display names from the session catalog, preserving unchanged selections.
+     *
+     * @param \stdClass $activity Activity being saved.
+     * @param \stdClass|null $previous Previously saved activity.
+     * @return void
+     */
+    public function set_selection_names(\stdClass $activity, ?\stdClass $previous = null): void {
+        $samecourse = $previous && (int)$previous->curso === (int)$activity->curso;
+        $samediscipline = $samecourse && (int)$previous->disciplina === (int)$activity->disciplina;
+        $activity->cursoname = $samecourse ? ($previous->cursoname ?? '') : '';
+        $activity->disciplinaname = $samediscipline ? ($previous->disciplinaname ?? '') : '';
+
+        $catalog = $this->get_catalog();
+        foreach ($catalog['courses'] ?? [] as $course) {
+            if ((int)$course['id_curso_instituicao'] === (int)$activity->curso) {
+                $activity->cursoname = $course['nome_curso'];
+                break;
+            }
+        }
+        foreach ($catalog['disciplines'] ?? [] as $discipline) {
+            if ((int)$discipline['id_curso_instituicao'] === (int)$activity->curso
+                    && (int)$discipline['id_disciplina_instituicao'] === (int)$activity->disciplina) {
+                $activity->disciplinaname = $discipline['nome_disciplina'];
+                break;
+            }
+        }
+    }
+
+    /**
      * Return the configured service URL.
      *
      * @return string
@@ -160,19 +211,19 @@ class institution_service {
      *
      * @param string $endpoint API endpoint.
      * @param array $data Request parameters.
-     * @param bool $post Whether to send a POST request.
+     * @param string $errorcode Error to report when the request fails.
      * @return array
      */
-    private function request(string $endpoint, array $data, bool $post = false): array {
+    private function request(string $endpoint, array $data, string $errorcode): array {
         $url = $this->base_url() . '/api/instituicao/' . $endpoint;
         $curl = new \curl();
         $curl->setopt(['CURLOPT_TIMEOUT' => 60]);
-        $response = $post ? $curl->post($url, $data) : $curl->get($url, $data);
+        $response = $curl->post($url, $data);
         $info = $curl->get_info();
         $status = $info['http_code'] ?? 0;
         $decoded = is_string($response) ? json_decode($response, true) : null;
         if ($curl->get_errno() || $status < 200 || $status >= 300 || !is_array($decoded)) {
-            throw new \moodle_exception($post ? 'demoregistrationfailed' : 'catalogrequestfailed', 'mod_intersaberesplay');
+            throw new \moodle_exception($errorcode, 'mod_intersaberesplay');
         }
         return $decoded;
     }

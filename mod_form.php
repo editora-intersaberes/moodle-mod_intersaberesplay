@@ -43,13 +43,15 @@ class mod_intersaberesplay_mod_form extends moodleform_mod {
 
         $mform = $this->_form;
         $catalog = (new \mod_intersaberesplay\local\institution_service())->get_catalog();
+        $catalogvisible = !empty($catalog['courses']) && !empty($catalog['disciplines']);
         $courseoptions = [];
         $disciplines = $catalog['disciplines'] ?? [];
         foreach ($catalog['courses'] ?? [] as $course) {
             $courseoptions[$course['id_curso_instituicao']] = s($course['nome_curso']);
         }
         if (!empty($this->current->curso) && !isset($courseoptions[$this->current->curso])) {
-            $courseoptions[$this->current->curso] = get_string('savedselection', 'mod_intersaberesplay', $this->current->curso);
+            $courseoptions[$this->current->curso] = !empty($this->current->cursoname) ? s($this->current->cursoname) :
+                get_string('savedselection', 'mod_intersaberesplay', $this->current->curso);
         }
         if (!empty($this->current->disciplina)) {
             $found = false;
@@ -63,7 +65,8 @@ class mod_intersaberesplay_mod_form extends moodleform_mod {
                 $disciplines[] = [
                     'id_curso_instituicao' => $this->current->curso ?? 0,
                     'id_disciplina_instituicao' => $this->current->disciplina,
-                    'nome_disciplina' => get_string('savedselection', 'mod_intersaberesplay', $this->current->disciplina),
+                    'nome_disciplina' => !empty($this->current->disciplinaname) ? $this->current->disciplinaname :
+                        get_string('savedselection', 'mod_intersaberesplay', $this->current->disciplina),
                 ];
             }
         }
@@ -81,7 +84,13 @@ class mod_intersaberesplay_mod_form extends moodleform_mod {
                 ['class' => 'text-muted mb-2']);
             $button = html_writer::tag('button',
                 get_string($catalog === null ? 'loadcatalog' : 'refreshcatalog', 'mod_intersaberesplay'),
-                ['type' => 'button', 'id' => 'intersaberesplay-loadcatalog', 'class' => 'btn btn-outline-primary']
+                [
+                    'type' => 'button',
+                    'id' => 'intersaberesplay-loadcatalog',
+                    'class' => 'btn btn-outline-primary',
+                    'aria-controls' => 'intersaberesplay-catalogfields',
+                    'aria-expanded' => $catalogvisible ? 'true' : 'false',
+                ]
             );
             $status = html_writer::tag('div', '', [
                 'id' => 'intersaberesplay-catalogstatus',
@@ -98,6 +107,13 @@ class mod_intersaberesplay_mod_form extends moodleform_mod {
             ));
         }
 
+        $mform->addElement('hidden', 'catalogvisible', (int)$catalogvisible, ['id' => 'id_catalogvisible']);
+        $mform->setType('catalogvisible', PARAM_BOOL);
+        $mform->addElement('html', html_writer::start_div('', [
+            'id' => 'intersaberesplay-catalogfields',
+            'hidden' => $catalogvisible ? null : 'hidden',
+        ]));
+
         // Course selection.
         $mform->addElement(
             'select',
@@ -105,7 +121,7 @@ class mod_intersaberesplay_mod_form extends moodleform_mod {
             get_string('curso', 'mod_intersaberesplay'),
             ['' => get_string('select', 'mod_intersaberesplay')] + $courseoptions
         );
-        $mform->addRule('curso', null, 'required', null, 'client');
+        $mform->addRule('curso', null, 'required', null, 'server');
         $mform->setType('curso', PARAM_INT);
 
         // Discipline selection.
@@ -119,8 +135,9 @@ class mod_intersaberesplay_mod_form extends moodleform_mod {
             get_string('disciplina', 'mod_intersaberesplay'),
             ['' => get_string('select', 'mod_intersaberesplay')] + $disciplineoptions
         );
-        $mform->addRule('disciplina', null, 'required', null, 'client');
+        $mform->addRule('disciplina', null, 'required', null, 'server');
         $mform->setType('disciplina', PARAM_INT);
+        $mform->addElement('html', html_writer::end_div());
 
         // Open in new tab option.
         $mform->addElement(
@@ -146,6 +163,8 @@ class mod_intersaberesplay_mod_form extends moodleform_mod {
             get_string('catalogempty', 'mod_intersaberesplay'),
             get_string('catalogrequestfailed', 'mod_intersaberesplay'),
             get_string('refreshcatalog', 'mod_intersaberesplay'),
+            get_string('search'),
+            get_string('select', 'mod_intersaberesplay'),
         ]);
 
         // Standard course module elements.
@@ -153,5 +172,21 @@ class mod_intersaberesplay_mod_form extends moodleform_mod {
 
         // Action buttons.
         $this->add_action_buttons();
+    }
+
+    /**
+     * Explain missing selections next to the catalog action, even while fields are hidden.
+     *
+     * @param array $data Submitted values.
+     * @param array $files Submitted files.
+     * @return array
+     */
+    public function validation($data, $files) {
+        $errors = parent::validation($data, $files);
+        if (empty($data['curso']) || empty($data['disciplina'])) {
+            $element = get_config('mod_intersaberesplay', 'token') ? 'loadcatalog' : 'integrationnotice';
+            $errors[$element] = get_string('catalogselectionrequired', 'mod_intersaberesplay');
+        }
+        return $errors;
     }
 }

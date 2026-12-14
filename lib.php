@@ -85,6 +85,8 @@ function intersaberesplay_add_instance($data, $mform = null) {
         $data->targetblank = 0;
     }
 
+    (new \mod_intersaberesplay\local\institution_service())->set_selection_names($data);
+
     // Insert record and return the ID.
     $data->id = $DB->insert_record('intersaberesplay', $data);
 
@@ -124,6 +126,8 @@ function intersaberesplay_update_instance($data, $mform = null) {
     // Note: intersaberesplay_grade_item_update($data) is disabled.
 
     // Update the record.
+    $previous = $DB->get_record('intersaberesplay', ['id' => $data->id], '*', MUST_EXIST);
+    (new \mod_intersaberesplay\local\institution_service())->set_selection_names($data, $previous);
     return $DB->update_record('intersaberesplay', $data);
 }
 

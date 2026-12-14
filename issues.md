@@ -45,3 +45,15 @@ When configuring an activity, the editor can explicitly request the current cour
 The README has been updated to describe these steps and transfers.
 
 Thank you.
+
+## #23 — Keep the integration token out of URLs and mask it in the settings
+
+Issue: https://github.com/editora-intersaberes/moodle-mod_intersaberesplay/issues/23
+
+Hello, thank you for reporting this issue.
+
+The plugin now sends the token in POST request bodies instead of URL query parameters for both catalog requests and the legacy discipline endpoint. The token setting uses Moodle's `admin_setting_configpasswordunmask` so it is masked by default.
+
+The Play API has been updated to accept the catalog token in POST data while retaining GET compatibility for existing clients. The API update must be deployed before this plugin update.
+
+Thank you.

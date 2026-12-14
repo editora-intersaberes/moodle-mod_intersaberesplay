@@ -100,4 +100,60 @@ final class institution_service_test extends \advanced_testcase {
         $this->assertNull($service->get_catalog());
         unset($SESSION->intersaberesplaycatalog);
     }
+
+    /**
+     * Discipline requests report invalid responses instead of returning an empty list.
+     */
+    public function test_get_disciplines(): void {
+        $this->resetAfterTest();
+        set_config('token', 'token-one', 'mod_intersaberesplay');
+        $service = new institution_service();
+        $disciplines = [['id_disciplina_instituicao' => 2, 'id_curso_instituicao' => 1, 'nome_disciplina' => 'Discipline']];
+        \curl::mock_response(json_encode(['ok' => true, 'lista' => $disciplines]));
+        $this->assertSame($disciplines, $service->get_disciplines(1));
+
+        \curl::mock_response(json_encode(['ok' => false]));
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('catalogrequestfailed', 'mod_intersaberesplay'));
+        $service->get_disciplines(1);
+    }
+
+    /**
+     * Display names survive a new session but cannot be reused for different IDs.
+     */
+    public function test_selection_names_survive_session_end(): void {
+        global $SESSION;
+
+        $this->resetAfterTest();
+        set_config('token', 'token-one', 'mod_intersaberesplay');
+        $service = new institution_service();
+        \curl::mock_response(json_encode(['ok' => true, 'lista' => [
+            ['id_disciplina_instituicao' => 2, 'id_curso_instituicao' => 1, 'nome_disciplina' => 'Discipline'],
+        ]]));
+        \curl::mock_response(json_encode(['ok' => true, 'lista' => [
+            ['id_curso_instituicao' => 1, 'nome_curso' => 'Course'],
+        ]]));
+        $service->refresh_catalog();
+        $activity = (object)['curso' => 1, 'disciplina' => 2];
+        $service->set_selection_names($activity);
+        $this->assertSame('Course', $activity->cursoname);
+        $this->assertSame('Discipline', $activity->disciplinaname);
+
+        unset($SESSION->intersaberesplaycatalog);
+        $updated = (object)['curso' => 1, 'disciplina' => 2, 'cursoname' => 'Untrusted input'];
+        $service->set_selection_names($updated, $activity);
+        $this->assertSame('Course', $updated->cursoname);
+        $this->assertSame('Discipline', $updated->disciplinaname);
+
+        $updated->disciplina = 3;
+        $service->set_selection_names($updated, $activity);
+        $this->assertSame('Course', $updated->cursoname);
+        $this->assertSame('', $updated->disciplinaname);
+
+        $updated->curso = 4;
+        $updated->disciplina = 2;
+        $service->set_selection_names($updated, $activity);
+        $this->assertSame('', $updated->cursoname);
+        $this->assertSame('', $updated->disciplinaname);
+    }
 }

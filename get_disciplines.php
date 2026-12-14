@@ -37,29 +37,18 @@ $token = get_config('mod_intersaberesplay', 'token');
 header('Content-Type: application/json');
 
 if (empty($token)) {
-    echo json_encode([]);
+    http_response_code(503);
+    echo json_encode(['error' => get_string('tokenrequired', 'mod_intersaberesplay')]);
     exit;
 }
 
-$baseurl = 'https://play.intersaberes.com';
-if (defined('INTERSABERES_PLAY_URL')) {
-    $baseurl = INTERSABERES_PLAY_URL;
+$service = new \mod_intersaberesplay\local\institution_service();
+try {
+    echo json_encode($service->get_disciplines($courseid));
+} catch (moodle_exception $exception) {
+    if (!in_array($exception->errorcode, ['tokenrequired', 'catalogrequestfailed'], true)) {
+        throw $exception;
+    }
+    http_response_code($exception->errorcode === 'tokenrequired' ? 503 : 502);
+    echo json_encode(['error' => get_string($exception->errorcode, 'mod_intersaberesplay')]);
 }
-
-$apiurl = $baseurl . '/api/instituicao/listar-disciplinas?token=' . urlencode($token);
-if ($courseid) {
-    $apiurl .= '&idCursoInstituicao=' . urlencode($courseid);
-}
-
-// Use Moodle's curl class for better compatibility.
-$curl = new \curl();
-$curl->setopt([
-    'CURLOPT_SSL_VERIFYPEER' => strpos($apiurl, 'https://') === 0,
-]);
-
-$response = $curl->get($apiurl);
-$data = json_decode($response, true);
-if (!is_array($data)) {
-    $data = [];
-}
-echo json_encode($data['lista'] ?? []);
