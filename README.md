@@ -27,10 +27,11 @@ Facilitar a divulgação e demonstração dos conteúdos da plataforma Intersabe
 
 ##  Instalação
 
-O CI está configurado para testar Moodle 4.2.1 com PHP 8.1, Moodle 4.5 com PHP
-8.1–8.3 e Moodle 5.2 e 5.3 com PHP 8.3, em PostgreSQL e MariaDB. O Moodle 4.2.1
-é testado pela versão exata; as demais versões usam suas branches estáveis.
-Outras versões não são verificadas por essa matriz.
+O CI está configurado para testar as branches estáveis do Moodle 4.0 ao 5.3 e,
+adicionalmente, a versão exata 4.2.1. Cada combinação é testada com uma versão
+de PHP e com PostgreSQL e MariaDB; o Moodle 4.5 também é testado com PHP 8.1,
+8.2 e 8.3. As versões pontuais anteriores às disponíveis nas branches estáveis
+não são testadas individualmente, exceto a 4.2.1.
 
 1. Faça upload da pasta do plugin para o diretório: /mod/intersaberesplay
 2. Acesse o Moodle como administrador

@@ -75,9 +75,11 @@ final class gradebook_test extends \advanced_testcase {
      * @return \stdClass|\cm_info|false|null Duplicated course module.
      */
     private function duplicate_activity(\stdClass $course, \cm_info $cm) {
-        $actions = \core_courseformat\formatactions::cm($course);
-        if (method_exists($actions, 'duplicate')) {
-            return $actions->duplicate($cm->id);
+        if (class_exists(\core_courseformat\formatactions::class)) {
+            $actions = \core_courseformat\formatactions::cm($course);
+            if (method_exists($actions, 'duplicate')) {
+                return $actions->duplicate($cm->id);
+            }
         }
 
         return duplicate_module($course, $cm);
