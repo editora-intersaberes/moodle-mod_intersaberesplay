@@ -35,7 +35,8 @@ nas branches estáveis não são testadas individualmente, exceto a 4.2.1.
 
 O Moodle 5.3 também é testado com PHP 8.4. O teste com PHP 8.6 é experimental
 e não bloqueia o CI: essa combinação ainda não tem suporte oficial do Moodle,
-e o setup-php pode fornecer uma versão nightly do PHP.
+e o setup-php pode fornecer uma versão nightly do PHP. Atualmente, dependências
+do Moodle impedem a instalação com PHP 8.6, antes da execução dos testes.
 
 1. Faça upload da pasta do plugin para o diretório: /mod/intersaberesplay
 2. Acesse o Moodle como administrador
