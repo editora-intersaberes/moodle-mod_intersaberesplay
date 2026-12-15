@@ -42,6 +42,8 @@ Os campos **Curso** e **Disciplina** ficam ocultos até a primeira busca termina
 sucesso e permanecem visíveis ao reabrir o formulário enquanto as listas estiverem
 na sessão. Depois, digite parte do nome para pesquisar nas listas carregadas.
 As disciplinas são filtradas pelo curso selecionado.
+Cada solicitação ao Play para atualizar o catálogo tem limite de 10 segundos; se
+falhar, o formulário exibe uma mensagem e permite tentar novamente.
 
 Ao salvar a atividade, os nomes selecionados ficam registrados para exibição
 mesmo após sair e entrar novamente. Ao editar uma atividade sem atualizar as

@@ -69,6 +69,6 @@ class restore_intersaberesplay_activity_structure_step extends restore_activity_
      * @return void
      */
     protected function after_execute() {
-        // Add activity_complete_after_restore() call if needed.
+        $this->add_related_files('mod_intersaberesplay', 'intro', null);
     }
 }

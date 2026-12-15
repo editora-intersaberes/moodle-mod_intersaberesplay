@@ -52,7 +52,7 @@ Issue: https://github.com/editora-intersaberes/moodle-mod_intersaberesplay/issue
 
 Hello, thank you for reporting this issue.
 
-The plugin now sends the token in POST request bodies instead of URL query parameters for both catalog requests and the legacy discipline endpoint. The token setting uses Moodle's `admin_setting_configpasswordunmask` so it is masked by default.
+The plugin now sends the token in POST request bodies instead of URL query parameters for catalog requests. The legacy discipline endpoint was subsequently removed (see #28). The token setting uses Moodle's `admin_setting_configpasswordunmask` so it is masked by default.
 
 
 Thank you.
@@ -93,5 +93,35 @@ Issue: https://github.com/editora-intersaberes/moodle-mod_intersaberesplay/issue
 Hello, thank you for reporting this issue.
 
 After triggering the activity viewed event, the activity page now calls `completion_info::set_module_viewed()` so Moodle records view-based completion.
+
+Thank you.
+
+## #27 — Include the activity description files in backup and restore
+
+Issue: https://github.com/editora-intersaberes/moodle-mod_intersaberesplay/issues/27
+
+Hello, thank you for reporting this issue.
+
+The backup step now includes the activity's `intro` files, and the restore step restores them to the new module context. A duplication test verifies that description files survive the backup/restore flow.
+
+Thank you.
+
+## #28 — Remove the unused get_disciplines.php endpoint
+
+Issue: https://github.com/editora-intersaberes/moodle-mod_intersaberesplay/issues/28
+
+Hello, thank you for reporting this issue.
+
+The unused `get_disciplines.php` endpoint has been removed. The activity form continues to load the catalog through `load_catalog.php`.
+
+Thank you.
+
+## #29 — Do not block the activity form on remote calls
+
+Issue: https://github.com/editora-intersaberes/moodle-mod_intersaberesplay/issues/29
+
+Hello, thank you for reporting this issue.
+
+The form opens without contacting Play and loads the catalog asynchronously when requested, displaying an error if loading fails. Cached disciplines are now passed through a data attribute instead of `js_call_amd()`, and each catalog request has a 10-second timeout.
 
 Thank you.

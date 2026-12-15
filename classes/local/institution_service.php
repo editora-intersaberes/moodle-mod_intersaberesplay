@@ -35,6 +35,9 @@ require_once($CFG->libdir . '/filelib.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class institution_service {
+    /** @var int Maximum time in seconds for each catalog request. */
+    private const CATALOG_TIMEOUT = 10;
+
     /**
      * Register a demonstration institution without replacing an existing token.
      *
@@ -77,11 +80,11 @@ class institution_service {
             throw new \moodle_exception('tokenrequired', 'mod_intersaberesplay');
         }
 
-        $courses = $this->request('listar-cursos', ['token' => $token], 'catalogrequestfailed');
-        $disciplines = $this->get_disciplines();
+        $courses = $this->request('listar-cursos', ['token' => $token], 'catalogrequestfailed', self::CATALOG_TIMEOUT);
         if (empty($courses['ok']) || !isset($courses['lista']) || !is_array($courses['lista'])) {
             throw new \moodle_exception('catalogrequestfailed', 'mod_intersaberesplay');
         }
+        $disciplines = $this->get_disciplines();
         $courseitems = [];
         foreach ($courses['lista'] as $course) {
             if (is_array($course) && isset($course['id_curso_instituicao'])
@@ -140,7 +143,7 @@ class institution_service {
         if ($courseid) {
             $data['idCursoInstituicao'] = $courseid;
         }
-        $response = $this->request('listar-disciplinas', $data, 'catalogrequestfailed');
+        $response = $this->request('listar-disciplinas', $data, 'catalogrequestfailed', self::CATALOG_TIMEOUT);
         if (empty($response['ok']) || !isset($response['lista']) || !is_array($response['lista'])) {
             throw new \moodle_exception('catalogrequestfailed', 'mod_intersaberesplay');
         }
@@ -212,12 +215,13 @@ class institution_service {
      * @param string $endpoint API endpoint.
      * @param array $data Request parameters.
      * @param string $errorcode Error to report when the request fails.
+     * @param int $timeout Maximum request time in seconds.
      * @return array
      */
-    private function request(string $endpoint, array $data, string $errorcode): array {
+    private function request(string $endpoint, array $data, string $errorcode, int $timeout = 60): array {
         $url = $this->base_url() . '/api/instituicao/' . $endpoint;
         $curl = new \curl();
-        $curl->setopt(['CURLOPT_TIMEOUT' => 60]);
+        $curl->setopt(['CURLOPT_TIMEOUT' => $timeout]);
         $response = $curl->post($url, $data);
         $info = $curl->get_info();
         $status = $info['http_code'] ?? 0;

@@ -54,6 +54,7 @@ class backup_intersaberesplay_activity_structure_step extends backup_activity_st
         );
         // Build the tree.
         $activity->set_source_table('intersaberesplay', ['id' => backup::VAR_ACTIVITYID]);
+        $activity->annotate_files('mod_intersaberesplay', 'intro', null);
         return $this->prepare_activity_structure($activity);
     }
 }

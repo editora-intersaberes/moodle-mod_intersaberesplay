@@ -68,6 +68,22 @@ final class gradebook_test extends \advanced_testcase {
     }
 
     /**
+     * Duplicate an activity using the API available in this Moodle version.
+     *
+     * @param \stdClass $course Course.
+     * @param \cm_info $cm Course module.
+     * @return \stdClass|\cm_info|false|null Duplicated course module.
+     */
+    private function duplicate_activity(\stdClass $course, \cm_info $cm) {
+        $actions = \core_courseformat\formatactions::cm($course);
+        if (method_exists($actions, 'duplicate')) {
+            return $actions->duplicate($cm->id);
+        }
+
+        return duplicate_module($course, $cm);
+    }
+
+    /**
      * New/duplicated activities must not invent grade items before Play sends results.
      */
     public function test_refresh_without_results_does_not_create_grade_items(): void {
@@ -98,7 +114,7 @@ final class gradebook_test extends \advanced_testcase {
 
         $course = get_course($activity->course);
         $cm = get_fast_modinfo($course)->instances['intersaberesplay'][$activity->id];
-        $copy = duplicate_module($course, $cm);
+        $copy = $this->duplicate_activity($course, $cm);
         $this->assertNotNull($copy);
         $items = \grade_item::fetch_all([
             'itemmodule' => 'intersaberesplay', 'iteminstance' => $copy->instance,
@@ -108,6 +124,40 @@ final class gradebook_test extends \advanced_testcase {
             $this->assertEquals((int)$item->itemnumber === 0 ? 10 : 100, $item->grademax);
             $this->assertSame('Result ' . $item->itemnumber, $item->itemname);
         }
+    }
+
+    /**
+     * The backup/restore path used for duplication keeps activity description files.
+     */
+    public function test_duplication_preserves_intro_files(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $activity = $this->create_activity();
+        $course = get_course($activity->course);
+        $cm = get_fast_modinfo($course)->instances['intersaberesplay'][$activity->id];
+        $fs = get_file_storage();
+        $fs->create_file_from_string([
+            'contextid' => \context_module::instance($cm->id)->id,
+            'component' => 'mod_intersaberesplay',
+            'filearea' => 'intro',
+            'itemid' => 0,
+            'filepath' => '/',
+            'filename' => 'description.png',
+        ], 'description image');
+
+        $copy = $this->duplicate_activity($course, $cm);
+        $this->assertNotEmpty($copy);
+        $copiedfile = $fs->get_file(
+            \context_module::instance($copy->id)->id,
+            'mod_intersaberesplay',
+            'intro',
+            0,
+            '/',
+            'description.png'
+        );
+
+        $this->assertNotFalse($copiedfile);
+        $this->assertSame('description image', $copiedfile->get_content());
     }
 
     /**

@@ -112,6 +112,7 @@ class mod_intersaberesplay_mod_form extends moodleform_mod {
         $mform->addElement('html', html_writer::start_div('', [
             'id' => 'intersaberesplay-catalogfields',
             'hidden' => $catalogvisible ? null : 'hidden',
+            'data-disciplines' => json_encode($disciplines, JSON_INVALID_UTF8_SUBSTITUTE),
         ]));
 
         // Course selection.
@@ -153,7 +154,6 @@ class mod_intersaberesplay_mod_form extends moodleform_mod {
 
         // Load AMD JavaScript for dynamic updates.
         $PAGE->requires->js_call_amd('mod_intersaberesplay/filter_disciplines', 'init', [
-            $disciplines,
             (new moodle_url('/mod/intersaberesplay/load_catalog.php'))->out(false),
             $this->_course->id,
             $this->_cm->id ?? 0,

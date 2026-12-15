@@ -26,7 +26,7 @@ define('mod_intersaberesplay/filter_disciplines', ['core/form-autocomplete', 'co
     'use strict';
 
     return {
-        init: function(disciplines, url, courseid, cmid, sesskey, loading, loaded, empty, error, refresh, search, noSelection) {
+        init: function(url, courseid, cmid, sesskey, loading, loaded, empty, error, refresh, search, noSelection) {
             let courseSelect = document.getElementById('id_curso');
             let disciplineSelect = document.getElementById('id_disciplina');
             const button = document.getElementById('intersaberesplay-loadcatalog');
@@ -36,6 +36,7 @@ define('mod_intersaberesplay/filter_disciplines', ['core/form-autocomplete', 'co
             if (!courseSelect || !disciplineSelect) {
                 return;
             }
+            let disciplines = JSON.parse(fields.dataset.disciplines);
 
             const createWidget = function(select) {
                 const container = document.createElement('div');
