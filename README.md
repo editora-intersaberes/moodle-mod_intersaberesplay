@@ -23,6 +23,9 @@ Facilitar a divulgação e demonstração dos conteúdos da plataforma Intersabe
 
 ##  Instalação
 
+O CI cobre Moodle 4.5 com PHP 8.1–8.3 e Moodle 5.3 com PHP 8.3,
+em PostgreSQL e MariaDB. Outras versões não são verificadas por essa matriz.
+
 1. Faça upload da pasta do plugin para o diretório: /mod/intersaberesplay
 2. Acesse o Moodle como administrador
 3. Acesse **Administração do site > Plugins**
