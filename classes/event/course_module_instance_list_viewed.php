@@ -24,8 +24,6 @@
 
 namespace mod_intersaberesplay\event;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Event for viewing the course activity list.
  *

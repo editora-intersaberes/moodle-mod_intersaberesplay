@@ -73,21 +73,27 @@ class play_service {
     public static function validate_launch_response(string $response, string $siteurl, string $baseurl): string {
         $data = json_decode($response);
         $url = is_object($data) && isset($data->launch_url) ? $data->launch_url : null;
-        if (!is_string($url) || preg_match('/[\x00-\x20\x7f\\\\]/', $url)
+        if (
+            !is_string($url) || preg_match('/[\x00-\x20\x7f\\\\]/', $url)
                 || (filter_var($url, FILTER_VALIDATE_URL) === false
-                    && !preg_match('~\Ahttps?://[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?(?::[0-9]{1,5})?(?:[/?#][^\x00-\x20\x7f\\\\]*)?\z~i',
-                        $url))) {
+                    && !preg_match(
+                        '~\Ahttps?://[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?(?::[0-9]{1,5})?(?:[/?#][^\x00-\x20\x7f\\\\]*)?\z~i',
+                        $url
+                    ))
+        ) {
             throw new \moodle_exception('invalidlaunchresponse', 'mod_intersaberesplay');
         }
 
         $parts = parse_url($url);
         $site = parse_url($siteurl);
         $base = parse_url($baseurl);
-        if ($parts === false || $site === false || $base === false
+        if (
+            $parts === false || $site === false || $base === false
                 || empty($parts['scheme']) || empty($parts['host'])
                 || empty($site['scheme']) || empty($site['host']) || empty($base['scheme']) || empty($base['host'])
                 || isset($parts['user']) || isset($parts['pass']) || isset($base['user']) || isset($base['pass'])
-                || preg_match('/[\x00-\x20\x7f\\\\]/', $baseurl)) {
+                || preg_match('/[\x00-\x20\x7f\\\\]/', $baseurl)
+        ) {
             throw new \moodle_exception('invalidlaunchresponse', 'mod_intersaberesplay');
         }
 
@@ -97,8 +103,10 @@ class play_service {
         $sitehost = strtolower($site['host']);
         $basescheme = strtolower($base['scheme']);
         $basehost = strtolower($base['host']);
-        if (!in_array($scheme, ['http', 'https'], true) || !in_array($sitescheme, ['http', 'https'], true)
-                || $scheme !== $basescheme || $host !== $basehost) {
+        if (
+            !in_array($scheme, ['http', 'https'], true) || !in_array($sitescheme, ['http', 'https'], true)
+                || $scheme !== $basescheme || $host !== $basehost
+        ) {
             throw new \moodle_exception('invalidlaunchresponse', 'mod_intersaberesplay');
         }
 
@@ -114,7 +122,7 @@ class play_service {
 
     /**
      * Send HTTP request to the API.
-     * 
+     *
      * @param string $endpoint The API endpoint.
      * @param array $data The data to send.
      * @param bool $checkstatus Whether to reject unsuccessful HTTP responses.

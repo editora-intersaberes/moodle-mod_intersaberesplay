@@ -40,41 +40,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = required_param('action', PARAM_ALPHA);
     if ($action === 'register') {
         $service->register_demo();
-        redirect($url, get_string('demoregistered', 'mod_intersaberesplay'), null,
-            \core\output\notification::NOTIFY_SUCCESS);
+        redirect(
+            $url,
+            get_string('demoregistered', 'mod_intersaberesplay'),
+            null,
+            \core\output\notification::NOTIFY_SUCCESS
+        );
     } else {
         throw new moodle_exception('invalidrequest', 'error');
     }
 }
 
 echo $OUTPUT->header();
-echo html_writer::start_div('row');
-echo html_writer::start_div('col-lg-8 col-xl-7');
-echo html_writer::start_div('card shadow-sm');
-echo html_writer::start_div('card-body');
-if (!get_config('mod_intersaberesplay', 'token')) {
-    echo html_writer::tag('h2', get_string('demotitle', 'mod_intersaberesplay'), ['class' => 'h4 card-title']);
-    echo html_writer::tag('p', get_string('demointro', 'mod_intersaberesplay'), ['class' => 'card-text']);
-    echo html_writer::start_div('alert alert-info');
-    echo html_writer::tag('p', get_string('demodisclosure', 'mod_intersaberesplay'), ['class' => 'mb-0']);
-    echo html_writer::end_div();
-    echo html_writer::tag('p', get_string('democonfirmation', 'mod_intersaberesplay'), ['class' => 'small text-muted']);
-    echo html_writer::start_tag('form', ['method' => 'post', 'action' => $url->out(false)]);
-    echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
-    echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'action', 'value' => 'register']);
-    echo html_writer::tag('button', get_string('registerdemo', 'mod_intersaberesplay'),
-        ['type' => 'submit', 'class' => 'btn btn-primary']);
-    echo html_writer::end_tag('form');
-} else {
-    echo html_writer::tag('h2', get_string('integrationready', 'mod_intersaberesplay'), ['class' => 'h4 card-title']);
-    echo html_writer::tag('p', get_string('integrationreadydesc', 'mod_intersaberesplay'), ['class' => 'card-text']);
-}
-echo html_writer::end_div();
-echo html_writer::end_div();
-echo html_writer::tag('p', html_writer::link(
-    new moodle_url('/admin/settings.php', ['section' => 'modsettingintersaberesplay']),
-    get_string('backtosettings', 'mod_intersaberesplay')
-), ['class' => 'mt-3']);
-echo html_writer::end_div();
-echo html_writer::end_div();
+echo $OUTPUT->render_from_template('mod_intersaberesplay/institution', [
+    'needsregistration' => !get_config('mod_intersaberesplay', 'token'),
+    'registrationurl' => $url->out(false),
+    'sesskey' => sesskey(),
+    'settingsurl' => (new moodle_url('/admin/settings.php', ['section' => 'modsettingintersaberesplay']))->out(false),
+]);
 echo $OUTPUT->footer();

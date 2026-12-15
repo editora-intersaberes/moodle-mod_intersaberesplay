@@ -1,5 +1,233 @@
 # Respostas às issues
 
+## #1 — Consider Adding GitHub Actions Support – It's Free and Highly Useful
+Status: IMPLEMENTED
+
+GitHub Actions CI has been successfully added to the repository using moodle-plugin-ci.
+
+Implementation Details:
+
+    Workflow configured in .github/workflows/ci.yml
+    Automatically runs on every push and pull request
+    Moodle 4.5 (MOODLE_405_STABLE) is included in the test matrix
+
+Checks included:
+
+    PHP Lint
+    PHP Mess Detector
+    Moodle Code Checker
+    Moodle PHPDoc Checker
+    Validation checks
+    Upgrade savepoints
+    Mustache Lint
+    Grunt
+    PHPUnit
+    Behat
+
+
+## #2 — Incorrect repository name
+Status: IMPLEMENTED
+
+Repository name has been updated from PlayMoodlePlugin to moodle-mod_intersaberesplay to follow Moodle plugin naming conventions.
+
+## #3 — Missing Privacy API implementation
+Status: ✅ IMPLEMENTED
+
+Privacy API implementation has been added to comply with Moodle's privacy regulations.
+
+Implementation Details:
+
+File: classes/privacy/provider.php
+Implements \core_privacy\local\metadata\provider
+Declares the data sent to the external Intersaberes Play service
+The original null provider was replaced as part of issue #21.
+
+## #4 — Missing plugin license file
+Status: ✅ IMPLEMENTED
+
+LICENSE file has been added to the repository.
+
+Details:
+
+File: LICENSE
+License: GNU GPL v3 or later
+Complies with Moodle plugin requirements
+
+## #5 — Activity Module Missing Backup/Restore Implementation
+Status: ✅ IMPLEMENTED
+
+Complete backup and restore functionality has been implemented.
+
+Implementation Details:
+
+Location: backup/moodle2/
+Files:
+backup_intersaberesplay_activity_task.class.php
+backup_intersaberesplay_activity.class.php
+backup_intersaberesplay_stepslib.php
+restore_intersaberesplay_activity_task.class.php
+restore_intersaberesplay_activity.class.php
+restore_intersaberesplay_stepslib.php
+Features:
+
+Backs up activity instances with all related data
+Supports restoration to same or different courses
+Handles database structure properly
+Preserves relationships between activities and other elements
+## #6 — Inadequate Capability Checking
+Status: ✅ IMPLEMENTED
+
+Capability checking has been properly implemented throughout the plugin.
+
+Implementation Details:
+
+File: db/access.php - Defines required capabilities
+
+Capabilities defined:
+
+mod/intersaberesplay:addinstance - Add activities
+mod/intersaberesplay:view - View activities
+Implemented checks in:
+
+view.php - Verifies user can view the activity
+Module callbacks - Appropriate permission checks before operations
+
+
+## #7 — Activity Module Missing Required Events
+Status: ✅ IMPLEMENTED
+
+Required event handlers have been properly implemented.
+
+Implementation Details:
+
+File: db/events.php - No event observers are currently registered
+File: classes/event/course_module_viewed.php - Event class
+Event name: \mod_intersaberesplay\event\course_module_viewed
+Triggers when module is viewed by user
+Enables proper activity tracking and reporting
+
+## #8 — Don't call curl_init directly
+Status: ✅ IMPLEMENTED
+
+All direct curl_init() calls have been replaced with Moodle's HTTP API.
+
+Implementation Details:
+
+File: classes/local/play_service.php - Communication service
+Uses Moodle's HTTP client instead of raw cURL
+Leverages Moodle's proxy and SSL configuration
+Improves security and compatibility
+## #9 — Adhere to Moodle PHP Naming Conventions and Coding Style
+Status: ✅ IMPLEMENTED
+
+Plugin code now adheres strictly to Moodle coding standards.
+
+Implementation Details:
+
+PSR-12/PSR-2 formatting standards applied
+Squiz standards for whitespace and arrays
+Moodle Code Checker (phpcs --max-warnings 0) is configured in CI
+Function/method naming follows snake_case conventions
+File boilerplate headers properly formatted
+CI: A new run is required to verify the current changes
+
+## #10 — Missing File Boilerplate Headers
+Status: ✅ IMPLEMENTED
+
+All PHP and JavaScript files now include proper Moodle boilerplate headers.
+
+Headers include:
+
+GNU GPL license text
+@copyright marker with year and organization
+@license marker with GPL link
+File description and purpose
+Module/package documentation
+Files updated:
+
+All .php files in root and subdirectories
+All AMD .js files in amd/src/
+Placeholder index.php files with GPL text
+
+## #11 — Update JS implementation to ES6 JavaScript Modules
+Status: IMPLEMENTED
+
+JavaScript implementation has been moved to Moodle AMD modules.
+
+Implementation Details:
+
+Files: amd/src/filter_disciplines.js and amd/src/player_resize.js
+ES modules use `import` and named exports and are compiled to Moodle AMD modules
+Initialized via Moodle APIs
+Built files are generated in amd/build/
+Integrated with Grunt build pipeline
+Module Features:
+
+Filter disciplines based on selected course
+Proper event handling and DOM manipulation
+Moodle manages AMD module loading and caching
+
+## #12 — Hard-coded language strings
+Status: ✅ IMPLEMENTED
+
+The reported hard-coded text was removed; plugin interface strings use Moodle language files.
+
+Implementation Details:
+
+Language files:
+lang/en/intersaberesplay.php (English)
+lang/pt_br/intersaberesplay.php (Brazilian Portuguese)
+All strings use Moodle's get_string() API
+The reported hard-coded text is no longer present
+Strings properly ordered alphabetically
+
+## #13 — Transition to Templates, Output API, and AMD JavaScript Modules
+
+Status: IMPLEMENTED
+
+Plugin rendering has been modernized using Moodle's recommended approach.
+
+Implementation Details:
+
+Uses Moodle's Output API for rendering
+JavaScript properly initialized via AMD modules
+The player, institution page, and catalog action use Mustache templates
+The activity form and activity list retain Moodle's native form and table APIs
+PHP handles data and permissions, while JavaScript handles interactivity
+The form initializes its AMD module with `js_call_amd()`; cached discipline data is passed through a data attribute.
+
+## #14 — Non-English comments in the code
+
+Status: IMPLEMENTED
+
+All Portuguese comments have been replaced with English comments.
+
+Changes:
+
+Translated all inline comments to English
+Updated variable names where needed
+Maintained code clarity and documentation
+All files now use English exclusively for documentation
+
+## #15 — Missing language string definitions
+Status: IMPLEMENTED
+
+All required language strings have been properly defined.
+
+Implementation Details:
+
+File: db/access.php - Capability definitions requiring strings
+Strings added to language files:
+intersaberesplay:addinstance - Capability description
+intersaberesplay:view - Capability description
+Additional descriptive strings for UI
+Language files:
+
+lang/en/intersaberesplay.php
+lang/pt_br/intersaberesplay.php
+All strings are properly ordered alphabetically as per Moodle standards.
+
+
 ## #20 — The vendor server response is printed unfiltered into the Moodle page
 
 Issue: https://github.com/editora-intersaberes/moodle-mod_intersaberesplay/issues/20

@@ -20,6 +20,7 @@
  * @copyright  2026 Editora Intersaberes
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->dirroot . '/mod/intersaberesplay/backup/moodle2/backup_intersaberesplay_stepslib.php');

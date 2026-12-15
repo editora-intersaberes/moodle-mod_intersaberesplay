@@ -29,6 +29,10 @@ Facilitar a divulgação e demonstração dos conteúdos da plataforma Intersabe
 4. Siga as instruções para concluir a instalação
 5. Nas configurações do Intersaberes Play, informe o token ou registre uma instituição de demonstração.
 
+O serviço Play também precisa oferecer o lançamento JSON com `launch_url`.
+Confirme que essa integração foi implantada no ambiente Play antes de atualizar
+o plugin Moodle.
+
 ##  Como usar
 
 1. Acesse um curso no Moodle

@@ -1,0 +1,55 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_intersaberesplay/institution
+
+    Display institution registration and integration status.
+
+    Example context (json):
+    {
+        "needsregistration": true,
+        "registrationurl": "https://moodle.example.org/mod/intersaberesplay/institution.php",
+        "sesskey": "example",
+        "settingsurl": "https://moodle.example.org/admin/settings.php?section=modsettingintersaberesplay"
+    }
+}}
+<div class="row">
+    <div class="col-lg-8 col-xl-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                {{#needsregistration}}
+                    <h2 class="h4 card-title">{{#str}}demotitle, mod_intersaberesplay{{/str}}</h2>
+                    <p class="card-text">{{#str}}demointro, mod_intersaberesplay{{/str}}</p>
+                    <div class="alert alert-info">
+                        <p class="mb-0">{{#str}}demodisclosure, mod_intersaberesplay{{/str}}</p>
+                    </div>
+                    <p class="small text-muted">{{#str}}democonfirmation, mod_intersaberesplay{{/str}}</p>
+                    <form method="post" action="{{registrationurl}}">
+                        <input type="hidden" name="sesskey" value="{{sesskey}}">
+                        <input type="hidden" name="action" value="register">
+                        <button type="submit" class="btn btn-primary">{{#str}}registerdemo, mod_intersaberesplay{{/str}}</button>
+                    </form>
+                {{/needsregistration}}
+                {{^needsregistration}}
+                    <h2 class="h4 card-title">{{#str}}integrationready, mod_intersaberesplay{{/str}}</h2>
+                    <p class="card-text">{{#str}}integrationreadydesc, mod_intersaberesplay{{/str}}</p>
+                {{/needsregistration}}
+            </div>
+        </div>
+        <p class="mt-3"><a href="{{settingsurl}}">{{#str}}backtosettings, mod_intersaberesplay{{/str}}</a></p>
+    </div>
+</div>

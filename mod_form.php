@@ -39,7 +39,7 @@ class mod_intersaberesplay_mod_form extends moodleform_mod {
      * @return void
      */
     public function definition() {
-        global $PAGE;
+        global $OUTPUT, $PAGE;
 
         $mform = $this->_form;
         $catalog = (new \mod_intersaberesplay\local\institution_service())->get_catalog();
@@ -80,31 +80,15 @@ class mod_intersaberesplay_mod_form extends moodleform_mod {
         $this->standard_intro_elements();
 
         if (get_config('mod_intersaberesplay', 'token')) {
-            $instruction = html_writer::tag('p', get_string('cataloginstruction', 'mod_intersaberesplay'),
-                ['class' => 'text-muted mb-2']);
-            $button = html_writer::tag('button',
-                get_string($catalog === null ? 'loadcatalog' : 'refreshcatalog', 'mod_intersaberesplay'),
-                [
-                    'type' => 'button',
-                    'id' => 'intersaberesplay-loadcatalog',
-                    'class' => 'btn btn-outline-primary',
-                    'aria-controls' => 'intersaberesplay-catalogfields',
-                    'aria-expanded' => $catalogvisible ? 'true' : 'false',
-                ]
-            );
-            $status = html_writer::tag('div', '', [
-                'id' => 'intersaberesplay-catalogstatus',
-                'class' => 'small mt-2',
-                'role' => 'status',
-                'aria-live' => 'polite',
+            $content = $OUTPUT->render_from_template('mod_intersaberesplay/catalog_action', [
+                'configured' => true,
+                'catalogvisible' => $catalogvisible ? 'true' : 'false',
+                'buttonlabel' => get_string($catalog === null ? 'loadcatalog' : 'refreshcatalog', 'mod_intersaberesplay'),
             ]);
-            $mform->addElement('static', 'loadcatalog', '', $instruction . $button . $status);
+            $mform->addElement('static', 'loadcatalog', '', $content);
         } else {
-            $mform->addElement('static', 'integrationnotice', '', html_writer::div(
-                get_string('tokenrequired', 'mod_intersaberesplay'),
-                'alert alert-warning mb-0',
-                ['role' => 'status']
-            ));
+            $content = $OUTPUT->render_from_template('mod_intersaberesplay/catalog_action', ['configured' => false]);
+            $mform->addElement('static', 'integrationnotice', '', $content);
         }
 
         $mform->addElement('hidden', 'catalogvisible', (int)$catalogvisible, ['id' => 'id_catalogvisible']);

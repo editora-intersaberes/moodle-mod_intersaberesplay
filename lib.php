@@ -13,8 +13,6 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
-// @copyright 2026 Editora Intersaberes.
-// @license https://www.gnu.org/licenses/gpl-3.0.txt GNU GPL v3 or later.
 
 /**
  * Library of interface functions and constants.
@@ -179,8 +177,16 @@ function intersaberesplay_grade_item_update($intersaberesplay, $grades = null) {
         if ($grades === 'reset') {
             $params['reset'] = true;
         }
-        $result = grade_update('mod/intersaberesplay', $intersaberesplay->course, 'mod', 'intersaberesplay',
-            $intersaberesplay->id, $item->itemnumber, $itemgrades, $params);
+        $result = grade_update(
+            'mod/intersaberesplay',
+            $intersaberesplay->course,
+            'mod',
+            'intersaberesplay',
+            $intersaberesplay->id,
+            $item->itemnumber,
+            $itemgrades,
+            $params
+        );
         if ($result !== GRADE_UPDATE_OK) {
             return $result;
         }
@@ -223,8 +229,16 @@ function intersaberesplay_grade_item_delete($intersaberesplay) {
         'iteminstance' => $intersaberesplay->id,
     ]);
     foreach ($items ?: [] as $item) {
-        $result = grade_update('mod/intersaberesplay', $intersaberesplay->course, 'mod', 'intersaberesplay',
-            $intersaberesplay->id, $item->itemnumber, null, ['deleted' => true]);
+        $result = grade_update(
+            'mod/intersaberesplay',
+            $intersaberesplay->course,
+            'mod',
+            'intersaberesplay',
+            $intersaberesplay->id,
+            $item->itemnumber,
+            null,
+            ['deleted' => true]
+        );
         if ($result !== GRADE_UPDATE_OK) {
             return $result;
         }

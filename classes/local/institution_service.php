@@ -87,29 +87,40 @@ class institution_service {
         $disciplines = $this->get_disciplines();
         $courseitems = [];
         foreach ($courses['lista'] as $course) {
-            if (is_array($course) && isset($course['id_curso_instituicao'])
-                    && $course['id_curso_instituicao'] === '') {
+            if (
+                is_array($course) && isset($course['id_curso_instituicao'])
+                    && $course['id_curso_instituicao'] === ''
+            ) {
                 continue;
             }
-            if (!is_array($course) || !isset($course['id_curso_instituicao'], $course['nome_curso'])
+            if (
+                !is_array($course) || !isset($course['id_curso_instituicao'], $course['nome_curso'])
                     || !filter_var($course['id_curso_instituicao'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
-                    || !is_string($course['nome_curso'])) {
+                    || !is_string($course['nome_curso'])
+            ) {
                 throw new \moodle_exception('catalogrequestfailed', 'mod_intersaberesplay');
             }
             $courseitems[] = $course;
         }
         $disciplineitems = [];
         foreach ($disciplines as $discipline) {
-            if (is_array($discipline) && isset($discipline['id_disciplina_instituicao'])
-                    && $discipline['id_disciplina_instituicao'] === '') {
+            if (
+                is_array($discipline) && isset($discipline['id_disciplina_instituicao'])
+                    && $discipline['id_disciplina_instituicao'] === ''
+            ) {
                 continue;
             }
-            if (!is_array($discipline)
-                    || !isset($discipline['id_disciplina_instituicao'], $discipline['id_curso_instituicao'],
-                        $discipline['nome_disciplina'])
+            if (
+                !is_array($discipline)
+                    || !isset(
+                        $discipline['id_disciplina_instituicao'],
+                        $discipline['id_curso_instituicao'],
+                        $discipline['nome_disciplina']
+                    )
                     || !filter_var($discipline['id_disciplina_instituicao'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
                     || !filter_var($discipline['id_curso_instituicao'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
-                    || !is_string($discipline['nome_disciplina'])) {
+                    || !is_string($discipline['nome_disciplina'])
+            ) {
                 throw new \moodle_exception('catalogrequestfailed', 'mod_intersaberesplay');
             }
             $disciplineitems[] = $discipline;
@@ -163,9 +174,11 @@ class institution_service {
             return null;
         }
         $catalog = $SESSION->intersaberesplaycatalog;
-        if (!is_array($catalog) || !isset($catalog['tokenhash'], $catalog['baseurl'], $catalog['courses'], $catalog['disciplines'])
+        if (
+            !is_array($catalog) || !isset($catalog['tokenhash'], $catalog['baseurl'], $catalog['courses'], $catalog['disciplines'])
                 || !is_array($catalog['courses']) || !is_array($catalog['disciplines'])
-                || $catalog['tokenhash'] !== hash('sha256', $token) || $catalog['baseurl'] !== $this->base_url()) {
+                || $catalog['tokenhash'] !== hash('sha256', $token) || $catalog['baseurl'] !== $this->base_url()
+        ) {
             return null;
         }
         return $catalog;
@@ -192,8 +205,10 @@ class institution_service {
             }
         }
         foreach ($catalog['disciplines'] ?? [] as $discipline) {
-            if ((int)$discipline['id_curso_instituicao'] === (int)$activity->curso
-                    && (int)$discipline['id_disciplina_instituicao'] === (int)$activity->disciplina) {
+            if (
+                (int)$discipline['id_curso_instituicao'] === (int)$activity->curso
+                    && (int)$discipline['id_disciplina_instituicao'] === (int)$activity->disciplina
+            ) {
                 $activity->disciplinaname = $discipline['nome_disciplina'];
                 break;
             }

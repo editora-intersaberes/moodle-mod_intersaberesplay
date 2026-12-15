@@ -39,6 +39,7 @@ final class institution_service_test extends \advanced_testcase {
      */
     public function test_registration_preserves_existing_token(): void {
         $this->resetAfterTest();
+        set_config('token', '', 'mod_intersaberesplay');
         $service = new institution_service();
         \curl::mock_response(json_encode(['ok' => false]));
         try {
@@ -47,7 +48,7 @@ final class institution_service_test extends \advanced_testcase {
         } catch (\moodle_exception $exception) {
             $this->assertSame('demoregistrationfailed', $exception->errorcode);
         }
-        $this->assertFalse(get_config('mod_intersaberesplay', 'token'));
+        $this->assertSame('', get_config('mod_intersaberesplay', 'token'));
 
         \curl::mock_response(json_encode(['ok' => true, 'token_plugin' => 'demo-token']));
         $service->register_demo();

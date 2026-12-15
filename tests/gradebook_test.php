@@ -108,8 +108,16 @@ final class gradebook_test extends \advanced_testcase {
         $this->setAdminUser();
         $activity = $this->create_activity();
         foreach ([0 => 10, 1 => 100] as $number => $maximum) {
-            grade_update('play', $activity->course, 'mod', 'intersaberesplay', $activity->id, $number, null,
-                ['itemname' => 'Result ' . $number, 'gradetype' => GRADE_TYPE_VALUE, 'grademax' => $maximum]);
+            grade_update(
+                'play',
+                $activity->course,
+                'mod',
+                'intersaberesplay',
+                $activity->id,
+                $number,
+                null,
+                ['itemname' => 'Result ' . $number, 'gradetype' => GRADE_TYPE_VALUE, 'grademax' => $maximum]
+            );
         }
 
         $course = get_course($activity->course);
@@ -170,9 +178,16 @@ final class gradebook_test extends \advanced_testcase {
         $user = $this->getDataGenerator()->create_user();
 
         foreach ([0 => [10, 7.5], 1 => [100, 84]] as $number => [$maximum, $grade]) {
-            $this->assertSame(GRADE_UPDATE_OK, grade_update('play', $activity->course, 'mod', 'intersaberesplay',
-                $activity->id, $number, ['userid' => $user->id, 'rawgrade' => $grade],
-                ['itemname' => 'Result ' . $number, 'gradetype' => GRADE_TYPE_VALUE, 'grademax' => $maximum]));
+            $this->assertSame(GRADE_UPDATE_OK, grade_update(
+                'play',
+                $activity->course,
+                'mod',
+                'intersaberesplay',
+                $activity->id,
+                $number,
+                ['userid' => $user->id, 'rawgrade' => $grade],
+                ['itemname' => 'Result ' . $number, 'gradetype' => GRADE_TYPE_VALUE, 'grademax' => $maximum]
+            ));
         }
 
         $this->assertTrue(grade_update_mod_grades($activity));
@@ -196,8 +211,10 @@ final class gradebook_test extends \advanced_testcase {
             'itemmodule' => 'intersaberesplay', 'iteminstance' => $activity->id, 'itemnumber' => 0,
         ]);
         $primary->set_locked(0);
-        $this->assertSame(GRADE_UPDATE_OK,
-            intersaberesplay_grade_item_update($activity, ['userid' => $user->id, 'rawgrade' => 8]));
+        $this->assertSame(
+            GRADE_UPDATE_OK,
+            intersaberesplay_grade_item_update($activity, ['userid' => $user->id, 'rawgrade' => 8])
+        );
         $stored = \grade_grade::fetch(['itemid' => $primary->id, 'userid' => $user->id]);
         $this->assertEquals(8, $stored->rawgrade);
     }
@@ -215,16 +232,25 @@ final class gradebook_test extends \advanced_testcase {
         $user = $this->getDataGenerator()->create_user();
         foreach ([$activity, $other] as $instance) {
             foreach ([0, 1] as $number) {
-                grade_update('play', $instance->course, 'mod', 'intersaberesplay', $instance->id, $number,
+                grade_update(
+                    'play',
+                    $instance->course,
+                    'mod',
+                    'intersaberesplay',
+                    $instance->id,
+                    $number,
                     ['userid' => $user->id, 'rawgrade' => 5],
-                    ['itemname' => 'Test', 'gradetype' => GRADE_TYPE_VALUE, 'grademax' => 10]);
+                    ['itemname' => 'Test', 'gradetype' => GRADE_TYPE_VALUE, 'grademax' => 10]
+                );
             }
         }
 
         $this->assertSame(GRADE_UPDATE_OK, intersaberesplay_grade_item_update($activity, 'reset'));
-        foreach (\grade_item::fetch_all([
+        foreach (
+            \grade_item::fetch_all([
             'itemmodule' => 'intersaberesplay', 'iteminstance' => $activity->id,
-        ]) as $item) {
+            ]) as $item
+        ) {
             $this->assertFalse($DB->record_exists('grade_grades', ['itemid' => $item->id]));
         }
 

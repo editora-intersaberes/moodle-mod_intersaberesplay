@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_intersaberesplay';
-$plugin->version = 2026121500;
+$plugin->version = 2026121501;
 $plugin->requires  = 2015111600; // Moodle 3.0 or later.
-$plugin->release = '1.0.6';
+$plugin->release = '1.0.7';
 $plugin->maturity  = MATURITY_ALPHA;
 $plugin->cron      = 0;

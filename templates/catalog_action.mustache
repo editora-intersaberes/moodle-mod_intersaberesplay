@@ -1,0 +1,37 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_intersaberesplay/catalog_action
+
+    Display the catalog action or the integration warning in the activity form.
+
+    Example context (json):
+    {
+        "configured": true,
+        "catalogvisible": "false",
+        "buttonlabel": "Load catalog"
+    }
+}}
+{{#configured}}
+    <p class="text-muted mb-2">{{#str}}cataloginstruction, mod_intersaberesplay{{/str}}</p>
+    <button type="button" id="intersaberesplay-loadcatalog" class="btn btn-outline-primary"
+        aria-controls="intersaberesplay-catalogfields" aria-expanded="{{catalogvisible}}">{{buttonlabel}}</button>
+    <div id="intersaberesplay-catalogstatus" class="small mt-2" role="status" aria-live="polite"></div>
+{{/configured}}
+{{^configured}}
+    <div class="alert alert-warning mb-0" role="status">{{#str}}tokenrequired, mod_intersaberesplay{{/str}}</div>
+{{/configured}}

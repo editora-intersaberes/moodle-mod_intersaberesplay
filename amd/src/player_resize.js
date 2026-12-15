@@ -20,28 +20,28 @@
  * @copyright 2026 Editora Intersaberes
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define('mod_intersaberesplay/player_resize', [], function() {
-    'use strict';
 
-    return {
-        init: function(id) {
-            const frame = document.getElementById(id);
-            const origin = new URL(frame.src).origin;
-            const requestHeight = function() {
-                frame.contentWindow.postMessage({type: 'intersaberesplay:request-height'}, origin);
-            };
+/**
+ * Listen for resize messages from the player.
+ *
+ * @param {string} id The player frame ID.
+ */
+export const init = function(id) {
+    const frame = document.getElementById(id);
+    const origin = new URL(frame.src).origin;
+    const requestHeight = function() {
+        frame.contentWindow.postMessage({type: 'intersaberesplay:request-height'}, origin);
+    };
 
-            window.addEventListener('message', function(event) {
-                if (event.origin !== origin || event.source !== frame.contentWindow || !event.data ||
+    window.addEventListener('message', function(event) {
+        if (event.origin !== origin || event.source !== frame.contentWindow || !event.data ||
                         event.data.type !== 'intersaberesplay:height' ||
                         !Number.isFinite(event.data.height) || event.data.height <= 0 ||
                         event.data.height > 100000) {
-                    return;
-                }
-                frame.style.height = Math.ceil(event.data.height) + 'px';
-            });
-            frame.addEventListener('load', requestHeight);
-            requestHeight();
+            return;
         }
-    };
-});
+        frame.style.height = Math.ceil(event.data.height) + 'px';
+    });
+    frame.addEventListener('load', requestHeight);
+    requestHeight();
+};
