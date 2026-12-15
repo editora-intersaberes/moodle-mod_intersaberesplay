@@ -10,6 +10,10 @@ A atividade funciona como um ponto de integração e apresentação, permitindo 
 
 O administrador pode registrar uma instituição de demonstração para que professores testem os conteúdos disponíveis.
 
+Para usar o Intersaberes Play além da demonstração, a instituição precisa de um
+contrato ou licença paga do serviço. Instituições que já possuem um plano do
+Play podem usar o plugin para integrar o serviço ao seu Moodle.
+
 ##  Objetivo
 
 Facilitar a divulgação e demonstração dos conteúdos da plataforma Intersaberes Play dentro do ambiente Moodle, incentivando a avaliação e possível adoção da solução completa.
@@ -86,6 +90,10 @@ Após o administrador registrar a instituição de demonstração, o Play dispon
 - Testar a funcionalidade
 - Avaliar a experiência do usuário
 - Demonstrar o potencial da plataforma Intersaberes Play
+
+A demonstração gratuita inclui um curso com duas disciplinas e fica disponível
+por um mês. Após esse período, o plano de demonstração expira e as aulas deixam
+de estar disponíveis para visualização.
 
 ## Privacidade e dados enviados
 
