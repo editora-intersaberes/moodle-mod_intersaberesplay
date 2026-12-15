@@ -164,14 +164,27 @@ The Moodle Privacy API declares this external transfer. Intersaberes Play is
 responsible for subsequent processing and retention. If the external service is
 unavailable, the plugin cannot load its catalog or launch its content.
 
-## Comando para criar zip do plugin
+## Criar o ZIP do plugin
 
-O comando abaixo inclui somente os arquivos do commit `HEAD`. Alterações ainda
-não commitadas e arquivos novos não rastreados não serão incluídos no ZIP.
+Execute uma das opções abaixo na raiz do repositório. Ambas criam ou substituem
+`plugin.zip`, com os arquivos dentro da pasta `intersaberesplay/`.
+
+### Apenas arquivos commitados
+
+Inclui somente os arquivos do commit `HEAD`, sem alterações locais nem arquivos
+novos não rastreados.
 
 ```bash
 git archive --format=zip --output=plugin.zip --prefix=intersaberesplay/ HEAD
+```
 
+### Incluir alterações locais
+
+Inclui arquivos rastreados como estão no disco e arquivos novos não ignorados
+pelo Git. Confira os arquivos antes de compartilhar o ZIP. Arquivos rastreados
+excluídos devem ter sua exclusão adicionada ao índice antes de executar o comando.
+
+```bash
 python3 - <<'PY'
 import os
 import subprocess
@@ -186,7 +199,6 @@ with zipfile.ZipFile('plugin.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
         path = os.fsdecode(name)
         archive.write(path, 'intersaberesplay/' + path)
 PY
-
 ```
 
 ##  Autor
