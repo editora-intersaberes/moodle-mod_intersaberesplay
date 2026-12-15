@@ -110,6 +110,9 @@ export const init = function(url, courseid, cmid, sesskey, loading, loaded, empt
     if (!button || !status) {
         return;
     }
+    if (fields) {
+        button.setAttribute('aria-controls', fields.id);
+    }
     if (fields && visibility && visibility.value === '1') {
         fields.hidden = false;
         button.setAttribute('aria-expanded', 'true');
