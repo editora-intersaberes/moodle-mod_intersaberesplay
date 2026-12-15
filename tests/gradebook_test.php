@@ -248,11 +248,10 @@ final class gradebook_test extends \advanced_testcase {
         }
 
         $this->assertSame(GRADE_UPDATE_OK, intersaberesplay_grade_item_update($activity, 'reset'));
-        foreach (
-            \grade_item::fetch_all([
+        $gradeitems = \grade_item::fetch_all([
             'itemmodule' => 'intersaberesplay', 'iteminstance' => $activity->id,
-            ]) as $item
-        ) {
+        ]);
+        foreach ($gradeitems as $item) {
             $this->assertFalse($DB->record_exists('grade_grades', ['itemid' => $item->id]));
         }
 
