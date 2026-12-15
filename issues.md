@@ -85,3 +85,13 @@ We retained grade support and addressed the reported issues:
 Activity duplication through Moodle's backup/restore flow and preservation of existing grades were tested on Moodle 4.5.
 
 Thank you.
+
+## #26 — View completion is declared but never recorded
+
+Issue: https://github.com/editora-intersaberes/moodle-mod_intersaberesplay/issues/26
+
+Hello, thank you for reporting this issue.
+
+After triggering the activity viewed event, the activity page now calls `completion_info::set_module_viewed()` so Moodle records view-based completion.
+
+Thank you.

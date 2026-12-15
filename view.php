@@ -55,6 +55,8 @@ $event->add_record_snapshot('course', $course);
 $event->add_record_snapshot('intersaberesplay', $intersaberesplay);
 $event->trigger();
 
+(new completion_info($course))->set_module_viewed($cm);
+
 $newwindow = !empty($intersaberesplay->targetblank);
 $launchurl = $newwindow ? null : intersaberesplay_get_launch_url($cm, $course, $intersaberesplay);
 
