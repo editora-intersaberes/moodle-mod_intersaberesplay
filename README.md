@@ -27,16 +27,15 @@ Facilitar a divulgação e demonstração dos conteúdos da plataforma Intersabe
 
 ##  Instalação
 
-O CI está configurado para testar as branches estáveis do Moodle 4.0 ao 5.3 e,
-adicionalmente, a versão exata 4.2.1. Cada combinação de Moodle e PHP é testada
-com PostgreSQL e MariaDB. O Moodle 4.0 é testado com PHP 7.3, 7.4 e 8.0; o
-Moodle 4.5, com PHP 8.1, 8.2 e 8.3. As versões pontuais anteriores às disponíveis
-nas branches estáveis não são testadas individualmente, exceto a 4.2.1.
+O plugin requer Moodle 4.0 ou posterior e declara suporte às séries 4.0 a 5.3.
+O CI está configurado para testar as branches estáveis dessas séries e,
+adicionalmente, as versões exatas 4.0.0 e 4.2.1. Cada combinação de Moodle e PHP
+é testada com PostgreSQL e MariaDB. A branch estável do Moodle 4.0 é testada com
+PHP 7.3, 7.4 e 8.0; o Moodle 4.5, com PHP 8.1, 8.2 e 8.3. As demais versões
+pontuais anteriores às disponíveis nas branches estáveis não são testadas
+individualmente.
 
-O Moodle 5.3 também é testado com PHP 8.4. O teste com PHP 8.6 é experimental
-e não bloqueia o CI: essa combinação ainda não tem suporte oficial do Moodle,
-e o setup-php pode fornecer uma versão nightly do PHP. Atualmente, dependências
-do Moodle impedem a instalação com PHP 8.6, antes da execução dos testes.
+O Moodle 5.3 também é testado com PHP 8.4.
 
 1. Faça upload da pasta do plugin para o diretório: /mod/intersaberesplay
 2. Acesse o Moodle como administrador
@@ -132,7 +131,38 @@ JSON e não são enviados nessa chamada.
 
 Essa transferência de dados pessoais é declarada na API de Privacidade do Moodle.
 A política de retenção e o tratamento posterior dos dados enviados são
-responsabilidade do serviço externo.
+responsabilidade do serviço externo. Se o serviço estiver indisponível, o plugin
+não consegue carregar o catálogo nem abrir os conteúdos do Play.
+
+## English
+
+Intersaberes Play is a Moodle activity plugin that lets teachers add courses and
+disciplines from [Intersaberes Play](https://play.intersaberes.com) to a Moodle
+course. Version 1.0.7 requires Moodle 4.0 or later and declares support for
+Moodle 4.0 through 5.3. The CI configuration includes the stable branches and
+the exact Moodle 4.0.0 and 4.2.1 releases; other earlier point releases are not
+individually tested.
+
+Install the plugin in `mod/intersaberesplay` and complete the Moodle plugin
+installation. A site administrator must configure an integration token in the
+plugin settings or explicitly register a demo institution from the integration
+page. Contact Intersaberes Play about a token for an existing paid service.
+Access beyond the demo requires a paid Intersaberes Play contract or licence.
+The free demo includes one course with two disciplines for one month; its
+lessons are no longer available after it expires.
+
+When a user opens an activity, the plugin sends their Moodle user ID, full name
+and email, the Moodle course and activity IDs, the institutional discipline ID,
+the Moodle site URL, the integration token and the requested response format to
+the external Play service to obtain a launch URL and create or update the user's
+Play account. A teacher's catalog request sends the token to Play. Demo
+registration sends the Moodle site name and URL and its configured support name
+and email. Registration and catalog requests occur only when explicitly
+requested; the returned catalog is stored in the user's session.
+
+The Moodle Privacy API declares this external transfer. Intersaberes Play is
+responsible for subsequent processing and retention. If the external service is
+unavailable, the plugin cannot load its catalog or launch its content.
 
 ## Comando para criar zip do plugin
 
@@ -165,7 +195,7 @@ PY
 
 ##  Versão
 
-1.0.6
+1.0.7
 
 
 ##  Licença
